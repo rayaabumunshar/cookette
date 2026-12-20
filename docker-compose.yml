@@ -1,0 +1,51 @@
+# Cookette backend stack: MongoDB + the API.
+#   cp .env.example .env      (then set JWT_SECRET)
+#   docker compose up --build -d
+# See docs/docker-run-reset.md for run, logs and reset.
+
+services:
+  mongo:
+    image: mongo:8.0
+    restart: unless-stopped
+    volumes:
+      - mongo-data:/data/db
+    # Bound to localhost only: the database is reachable from this machine, never from the network.
+    ports:
+      - "127.0.0.1:${MONGO_HOST_PORT:-27017}:27017"
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping').ok"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+      start_period: 10s
+
+  backend:
+    build:
+      context: ./backend
+    restart: unless-stopped
+    depends_on:
+      mongo:
+        condition: service_healthy
+    ports:
+      - "${BACKEND_HOST_PORT:-4000}:4000"
+    environment:
+      NODE_ENV: production
+      PORT: "4000"
+      MONGODB_URI: mongodb://mongo:27017/cookette
+      JWT_SECRET: ${JWT_SECRET:?Set JWT_SECRET in .env (copy .env.example to .env first)}
+      JWT_EXPIRES_IN: ${JWT_EXPIRES_IN:-7d}
+      BCRYPT_ROUNDS: ${BCRYPT_ROUNDS:-10}
+      ADMIN_EMAIL: ${ADMIN_EMAIL:-}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:-}
+      ADMIN_DISPLAY_NAME: ${ADMIN_DISPLAY_NAME:-}
+      SEED_DEMO_DATA: ${SEED_DEMO_DATA:-false}
+      SEED_DEMO_PASSWORD: ${SEED_DEMO_PASSWORD:-}
+    # Every start: apply pending migrations + create the admin, seed demo data only if asked
+    # (all three steps are idempotent), then serve. Any failing step stops the container.
+    command:
+      - sh
+      - -c
+      - node dist/scripts/db-init.js && node dist/scripts/seed.js && exec node dist/server.js
+
+volumes:
+  mongo-data:
