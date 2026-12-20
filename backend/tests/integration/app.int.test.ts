@@ -5,9 +5,7 @@ const app = buildTestApp(noRepositories);
 
 // Every endpoint of guide section 3.6 except /health. Owning tickets replace the 501s one by one.
 const stubs: [string, string][] = [
-  ['post', '/api/v1/auth/login'],
   ['post', '/api/v1/auth/logout'],
-  ['get', '/api/v1/auth/me'],
   ['post', '/api/v1/recipes'],
   ['get', '/api/v1/recipes'],
   ['get', '/api/v1/recipes/676302b9c1f4a2b5d0e1a010'],
