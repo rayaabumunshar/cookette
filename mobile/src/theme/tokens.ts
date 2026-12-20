@@ -21,21 +21,24 @@ export const spacing = { xs: 4, sm: 8, md: 12, lg: 16, xl: 24, xxl: 32 };
 
 export const radius = { sm: 8, md: 14, lg: 20, pill: 999 };
 
-// System font; no custom font packages (YAGNI).
+// Titles and headings use DM Serif Display (loaded in app/_layout.tsx) for a warm cookbook feel;
+// body text stays on the system font. The serif has a single weight, so no fontWeight on those.
+export const fonts = { display: 'DMSerifDisplay_400Regular' } as const;
+
 export const typography = {
-  title: { fontSize: 26, fontWeight: '700' },
-  heading: { fontSize: 20, fontWeight: '700' },
-  body: { fontSize: 16, fontWeight: '400' },
-  label: { fontSize: 14, fontWeight: '600' },
-  caption: { fontSize: 13, fontWeight: '400' },
+  title: { fontFamily: fonts.display, fontSize: 32, lineHeight: 38 },
+  heading: { fontFamily: fonts.display, fontSize: 22, lineHeight: 28 },
+  body: { fontSize: 16, lineHeight: 23, fontWeight: '400' },
+  label: { fontSize: 14, lineHeight: 20, fontWeight: '600' },
+  caption: { fontSize: 13, lineHeight: 18, fontWeight: '400' },
 } as const;
 
 export const shadow = {
   shadowColor: '#B4475E',
-  shadowOpacity: 0.08,
-  shadowRadius: 12,
-  shadowOffset: { width: 0, height: 4 },
-  elevation: 2,
+  shadowOpacity: 0.1,
+  shadowRadius: 14,
+  shadowOffset: { width: 0, height: 5 },
+  elevation: 3,
 };
 
 export const touch = { minHeight: 48 };

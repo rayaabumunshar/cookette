@@ -1,3 +1,4 @@
+import Ionicons from '@expo/vector-icons/Ionicons';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { colors, radius, shadow, spacing, touch, typography } from '../theme';
@@ -21,14 +22,15 @@ export function RecipeCard({ title, subtitle, meta, badge, onPress }: RecipeCard
       accessibilityLabel={spoken}
       style={({ pressed }) => [styles.card, pressed && styles.pressed]}
     >
-      <View style={styles.header}>
-        <Text style={styles.title} numberOfLines={2}>
+      <View style={styles.body}>
+        {badge ? <Badge label={badge.label} tone={badge.tone} /> : null}
+        <Text style={[styles.title, badge && styles.titleAfterBadge]} numberOfLines={2}>
           {title}
         </Text>
-        {badge ? <Badge label={badge.label} tone={badge.tone} /> : null}
+        {subtitle ? <Text style={styles.subtitle}>{subtitle}</Text> : null}
+        {meta ? <Text style={styles.meta}>{meta}</Text> : null}
       </View>
-      {subtitle ? <Text style={styles.subtitle}>{subtitle}</Text> : null}
-      {meta ? <Text style={styles.meta}>{meta}</Text> : null}
+      <Ionicons name="chevron-forward" size={20} color={colors.textMuted} />
     </Pressable>
   );
 }
@@ -36,15 +38,21 @@ export function RecipeCard({ title, subtitle, meta, badge, onPress }: RecipeCard
 const styles = StyleSheet.create({
   card: {
     minHeight: touch.minHeight,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.md,
     backgroundColor: colors.surface,
     borderRadius: radius.lg,
+    borderWidth: 1,
+    borderColor: colors.border,
     padding: spacing.lg,
     marginBottom: spacing.md,
     ...shadow,
   },
-  pressed: { backgroundColor: colors.blush },
-  header: { flexDirection: 'row', alignItems: 'flex-start', justifyContent: 'space-between', gap: spacing.sm },
-  title: { ...typography.heading, color: colors.text, flex: 1 },
+  pressed: { backgroundColor: colors.blush, transform: [{ scale: 0.99 }] },
+  body: { flex: 1 },
+  title: { ...typography.heading, color: colors.text },
+  titleAfterBadge: { marginTop: spacing.sm },
   subtitle: { ...typography.body, color: colors.textMuted, marginTop: spacing.xs },
   meta: { ...typography.caption, color: colors.textMuted, marginTop: spacing.xs },
 });

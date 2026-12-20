@@ -1,5 +1,13 @@
+import Ionicons from '@expo/vector-icons/Ionicons';
 import { useState } from 'react';
-import { StyleSheet, Text, TextInput, View, type KeyboardTypeOptions } from 'react-native';
+import {
+  StyleSheet,
+  Text,
+  TextInput,
+  View,
+  type KeyboardTypeOptions,
+  type TextInputProps,
+} from 'react-native';
 
 import { colors, radius, spacing, touch, typography } from '../theme';
 
@@ -13,10 +21,14 @@ type TextFieldProps = {
   keyboardType?: KeyboardTypeOptions;
   autoCapitalize?: 'none' | 'sentences' | 'words' | 'characters';
   placeholder?: string;
+  /** Optional hints for password managers and the keyboard. */
+  autoComplete?: TextInputProps['autoComplete'];
+  returnKeyType?: TextInputProps['returnKeyType'];
+  onSubmitEditing?: () => void;
 };
 
-// Label above, error below in the danger colour. Focus uses the primary colour (5.25:1 on white);
-// the pink focus ring from the palette is only 1.33:1 against white.
+// Label above, error below in the danger colour (with an icon, so it never relies on colour alone).
+// Focus uses the primary colour (5.25:1 on white); the pink focus ring is only 1.33:1 against white.
 export function TextField({
   label,
   value,
@@ -27,6 +39,9 @@ export function TextField({
   keyboardType,
   autoCapitalize,
   placeholder,
+  autoComplete,
+  returnKeyType,
+  onSubmitEditing,
 }: TextFieldProps) {
   const [focused, setFocused] = useState(false);
   const borderColor = error ? colors.danger : focused ? colors.primary : colors.textMuted;
@@ -43,6 +58,9 @@ export function TextField({
         secureTextEntry={secureTextEntry}
         keyboardType={keyboardType}
         autoCapitalize={autoCapitalize}
+        autoComplete={autoComplete}
+        returnKeyType={returnKeyType}
+        onSubmitEditing={onSubmitEditing}
         placeholder={placeholder}
         placeholderTextColor={colors.textMuted}
         accessibilityLabel={label}
@@ -53,9 +71,10 @@ export function TextField({
         ]}
       />
       {error ? (
-        <Text style={styles.error} accessibilityLiveRegion="polite">
-          {error}
-        </Text>
+        <View style={styles.errorRow} accessibilityLiveRegion="polite">
+          <Ionicons name="alert-circle" size={16} color={colors.danger} />
+          <Text style={styles.error}>{error}</Text>
+        </View>
       ) : null}
     </View>
   );
@@ -63,16 +82,17 @@ export function TextField({
 
 const styles = StyleSheet.create({
   wrapper: { marginBottom: spacing.lg },
-  label: { ...typography.label, color: colors.text, marginBottom: spacing.xs },
+  label: { ...typography.label, color: colors.text, marginBottom: spacing.sm },
   input: {
-    minHeight: touch.minHeight,
+    minHeight: touch.minHeight + 4,
     backgroundColor: colors.surface,
     borderRadius: radius.md,
-    paddingHorizontal: spacing.md,
-    paddingVertical: spacing.sm,
+    paddingHorizontal: spacing.lg,
+    paddingVertical: spacing.md,
     ...typography.body,
     color: colors.text,
   },
-  multiline: { minHeight: 120, textAlignVertical: 'top' },
-  error: { ...typography.caption, color: colors.danger, marginTop: spacing.xs },
+  multiline: { minHeight: 132, textAlignVertical: 'top' },
+  errorRow: { flexDirection: 'row', alignItems: 'flex-start', gap: spacing.xs, marginTop: spacing.sm },
+  error: { ...typography.caption, color: colors.danger, flex: 1 },
 });

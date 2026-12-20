@@ -1,3 +1,4 @@
+import Ionicons from '@expo/vector-icons/Ionicons';
 import { StyleSheet, Text, View } from 'react-native';
 
 import { colors, radius, spacing, typography } from '../theme';
@@ -11,7 +12,10 @@ type ErrorBannerProps = {
 export function ErrorBanner({ message, onRetry }: ErrorBannerProps) {
   return (
     <View style={styles.banner} accessibilityRole="alert">
-      <Text style={styles.message}>{message}</Text>
+      <View style={styles.row}>
+        <Ionicons name="alert-circle" size={22} color={colors.danger} />
+        <Text style={styles.message}>{message}</Text>
+      </View>
       {onRetry ? (
         <View style={styles.retry}>
           <AppButton title="Try again" onPress={onRetry} variant="secondary" />
@@ -25,9 +29,12 @@ const styles = StyleSheet.create({
   banner: {
     backgroundColor: colors.blush,
     borderRadius: radius.md,
+    borderLeftWidth: 4,
+    borderLeftColor: colors.danger,
     padding: spacing.lg,
     marginBottom: spacing.lg,
   },
-  message: { ...typography.body, color: colors.danger },
+  row: { flexDirection: 'row', alignItems: 'flex-start', gap: spacing.md },
+  message: { ...typography.body, color: colors.danger, flex: 1 },
   retry: { marginTop: spacing.md, alignSelf: 'flex-start' },
 });

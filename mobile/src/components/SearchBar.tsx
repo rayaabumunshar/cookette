@@ -1,4 +1,5 @@
-import { StyleSheet, TextInput } from 'react-native';
+import Ionicons from '@expo/vector-icons/Ionicons';
+import { StyleSheet, TextInput, View } from 'react-native';
 
 import { colors, radius, spacing, touch, typography } from '../theme';
 
@@ -10,30 +11,35 @@ type SearchBarProps = {
 
 export function SearchBar({ value, onChangeText, placeholder = 'Search recipes' }: SearchBarProps) {
   return (
-    <TextInput
-      value={value}
-      onChangeText={onChangeText}
-      placeholder={placeholder}
-      placeholderTextColor={colors.textMuted}
-      accessibilityLabel={placeholder}
-      accessibilityRole="search"
-      returnKeyType="search"
-      autoCapitalize="none"
-      autoCorrect={false}
-      style={styles.input}
-    />
+    <View style={styles.container}>
+      <Ionicons name="search" size={20} color={colors.textMuted} />
+      <TextInput
+        value={value}
+        onChangeText={onChangeText}
+        placeholder={placeholder}
+        placeholderTextColor={colors.textMuted}
+        accessibilityLabel={placeholder}
+        accessibilityRole="search"
+        returnKeyType="search"
+        autoCapitalize="none"
+        autoCorrect={false}
+        style={styles.input}
+      />
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
-  input: {
-    minHeight: touch.minHeight,
+  container: {
+    minHeight: touch.minHeight + 4,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.sm,
     backgroundColor: colors.surface,
     borderRadius: radius.pill,
     borderWidth: 1,
     borderColor: colors.textMuted,
     paddingHorizontal: spacing.lg,
-    ...typography.body,
-    color: colors.text,
   },
+  input: { flex: 1, ...typography.body, color: colors.text, paddingVertical: spacing.sm },
 });
