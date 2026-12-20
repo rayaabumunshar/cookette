@@ -43,6 +43,14 @@ describe('describeApiError', () => {
     expect(describeApiError(error, FIELDS)).toEqual({ fields: {}, banner: 'Invalid input' });
   });
 
+  it('shows the wrong email/password message as a banner (login 401)', () => {
+    const error = new ApiError(401, 'INVALID_CREDENTIALS', 'Email or password is incorrect.');
+    expect(describeApiError(error, ['email', 'password'] as const)).toEqual({
+      fields: {},
+      banner: 'Email or password is incorrect.',
+    });
+  });
+
   it('shows the friendly offline message as a banner', () => {
     const error = new ApiError(0, 'NETWORK_ERROR', "Can't reach Cookette. Check your connection.");
     expect(describeApiError(error, FIELDS)).toEqual({
