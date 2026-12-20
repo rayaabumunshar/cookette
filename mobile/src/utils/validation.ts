@@ -14,6 +14,8 @@ export const MESSAGES = {
   ingredientTooLong: 'Each ingredient must be 200 characters or fewer.',
   instructionsEmpty: 'Instructions are required.',
   instructionsTooLong: 'Instructions must be 5000 characters or fewer.',
+  passwordsMatch: 'Passwords do not match.',
+  emailTaken: 'An account with this email already exists.',
 } as const;
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -53,6 +55,20 @@ export function validateRegister(
     errors.password = MESSAGES.passwordRegister;
   }
 
+  return errors;
+}
+
+/** Registration form = the API request plus a confirmation that never leaves the phone. */
+export type RegisterFormValues = RegisterRequest & { confirmPassword: string };
+export type RegisterFormField = 'displayName' | 'email' | 'password' | 'confirmPassword';
+
+export function validateRegisterForm(values: RegisterFormValues): FieldErrors<RegisterFormField> {
+  const errors: FieldErrors<RegisterFormField> = validateRegister({
+    displayName: values.displayName,
+    email: values.email,
+    password: values.password,
+  });
+  if (values.confirmPassword !== values.password) errors.confirmPassword = MESSAGES.passwordsMatch;
   return errors;
 }
 

@@ -5,6 +5,7 @@ import {
   validateLogin,
   validateRecipe,
   validateRegister,
+  validateRegisterForm,
 } from '../validation';
 
 const validRegister = { displayName: 'Raya', email: 'raya@example.com', password: 'secret123' };
@@ -68,6 +69,41 @@ describe('validateRegister', () => {
 
   it('reports every failing field at once', () => {
     const errors = validateRegister({ displayName: '', email: 'x', password: '' });
+    expect(Object.keys(errors).sort()).toEqual(['displayName', 'email', 'password']);
+  });
+});
+
+describe('validateRegisterForm', () => {
+  const valid = { ...validRegister, confirmPassword: 'secret123' };
+
+  it('accepts valid input with a matching confirmation', () => {
+    expect(validateRegisterForm(valid)).toEqual({});
+  });
+
+  it('reports a mismatching confirmation on the confirmation field', () => {
+    expect(validateRegisterForm({ ...valid, confirmPassword: 'secret124' })).toEqual({
+      confirmPassword: MESSAGES.passwordsMatch,
+    });
+  });
+
+  it('flags an empty confirmation when a password was typed', () => {
+    expect(validateRegisterForm({ ...valid, confirmPassword: '' }).confirmPassword).toBe(
+      MESSAGES.passwordsMatch,
+    );
+  });
+
+  it('includes the usual field errors and still checks the confirmation', () => {
+    const errors = validateRegisterForm({
+      displayName: '',
+      email: 'nope',
+      password: 'short',
+      confirmPassword: 'different',
+    });
+    expect(Object.keys(errors).sort()).toEqual(['confirmPassword', 'displayName', 'email', 'password']);
+  });
+
+  it('flags every empty field when the form is submitted blank', () => {
+    const errors = validateRegisterForm({ displayName: '', email: '', password: '', confirmPassword: '' });
     expect(Object.keys(errors).sort()).toEqual(['displayName', 'email', 'password']);
   });
 });
