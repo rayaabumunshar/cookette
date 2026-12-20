@@ -20,3 +20,15 @@ export const registerSchema = z.strictObject({
 });
 
 export type RegisterInput = z.infer<typeof registerSchema>;
+
+/**
+ * Login only checks that both fields are present: the password is never re-checked against the
+ * strength rule (an account created under older rules must still be able to sign in).
+ * Unknown keys are ignored.
+ */
+export const loginSchema = z.object({
+  email: z.string(EMAIL_MESSAGE).trim().toLowerCase().min(1, EMAIL_MESSAGE).max(254, EMAIL_MESSAGE),
+  password: z.string('Password is required.').min(1, 'Password is required.'),
+});
+
+export type LoginInput = z.infer<typeof loginSchema>;
