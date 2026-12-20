@@ -34,7 +34,9 @@ export class InMemorySavedRecipeRepository implements SavedRecipeRepository {
   async remove(userId: string, recipeId: string): Promise<boolean> {
     if (!isValidId(recipeId)) return false;
     const before = this.store.saved.length;
-    this.store.saved = this.store.saved.filter((s) => !(s.userId === userId && s.recipeId === recipeId));
+    this.store.saved = this.store.saved.filter(
+      (s) => !(s.userId === userId && s.recipeId === recipeId),
+    );
     return this.store.saved.length < before;
   }
 
@@ -45,9 +47,15 @@ export class InMemorySavedRecipeRepository implements SavedRecipeRepository {
   }
 
   private populate(recipeId: string): PublicRecipe | null {
-    const recipe = isValidId(recipeId) ? this.store.recipes.find((r) => r.id === recipeId) : undefined;
+    const recipe = isValidId(recipeId)
+      ? this.store.recipes.find((r) => r.id === recipeId)
+      : undefined;
     if (!recipe) return null;
     const owner = this.store.users.find((u) => u.id === recipe.ownerId);
-    return { ...recipe, ingredients: [...recipe.ingredients], ownerName: owner?.displayName ?? 'Unknown' };
+    return {
+      ...recipe,
+      ingredients: [...recipe.ingredients],
+      ownerName: owner?.displayName ?? 'Unknown',
+    };
   }
 }

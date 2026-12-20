@@ -4,14 +4,17 @@ import { InMemoryStore } from './InMemoryStore';
 import type { LinkRow } from './InMemoryStore';
 
 function toLink(row: LinkRow): ImportedLink {
-  const { userId: _userId, ...link } = row;
-  return { ...link };
+  return { id: row.id, url: row.url, sourcePlatform: row.sourcePlatform, createdAt: row.createdAt };
 }
 
 export class InMemoryImportedLinkRepository implements ImportedLinkRepository {
   constructor(private readonly store: InMemoryStore) {}
 
-  async create(input: { userId: string; url: string; sourcePlatform: SourcePlatform }): Promise<ImportedLink> {
+  async create(input: {
+    userId: string;
+    url: string;
+    sourcePlatform: SourcePlatform;
+  }): Promise<ImportedLink> {
     // Same rule as the unique index { userId, url }: per user, not global.
     if (this.store.links.some((l) => l.userId === input.userId && l.url === input.url)) {
       throw new DuplicateKeyError('link already imported');

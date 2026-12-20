@@ -21,7 +21,12 @@ export function describeSavedRecipeRepositoryContract(name: string, makeRepos: M
 
       expect(saved.id).toEqual(expect.any(String));
       expect(saved.savedAt).toBeInstanceOf(Date);
-      expect(saved.recipe).toMatchObject({ id: recipe.id, title: 'Soup', ownerId: owner.id, ownerName: 'Maya' });
+      expect(saved.recipe).toMatchObject({
+        id: recipe.id,
+        title: 'Soup',
+        ownerId: owner.id,
+        ownerName: 'Maya',
+      });
     });
 
     it('throws DuplicateKeyError when the same user saves the same recipe twice', async () => {

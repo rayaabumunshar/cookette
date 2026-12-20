@@ -1,0 +1,28 @@
+# dependencies and build output
+node_modules/
+dist/
+build/
+coverage/
+
+# environment files (only .env.example files are committed)
+.env
+.env.*
+!.env.example
+
+# Expo / React Native
+.expo/
+.expo-shared/
+android/
+ios/
+web-build/
+
+# logs and OS files
+*.log
+npm-debug.log*
+.DS_Store
+Thumbs.db
+
+# editors and local tooling
+.vscode/
+.idea/
+.claude/settings.local.json

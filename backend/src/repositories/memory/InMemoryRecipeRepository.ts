@@ -111,7 +111,9 @@ export class InMemoryRecipeRepository implements RecipeRepository, PublishedReci
       .filter((r) => r.status === 'PUBLISHED')
       .filter(
         (r) =>
-          !q || r.title.toLowerCase().includes(q) || r.ingredients.some((i) => i.toLowerCase().includes(q)),
+          !q ||
+          r.title.toLowerCase().includes(q) ||
+          r.ingredients.some((i) => i.toLowerCase().includes(q)),
       )
       .sort(newestFirst((r) => (r.publishedAt ?? r.createdAt).getTime()));
 

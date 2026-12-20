@@ -6,7 +6,11 @@ export function describeUserRepositoryContract(name: string, makeRepos: MakeRepo
   describe(`UserRepository contract: ${name}`, () => {
     it('creates a USER by default and never exposes the password hash', async () => {
       const { users } = await makeRepos();
-      const user = await users.create({ displayName: 'Maya', email: 'maya@example.com', passwordHash: 'h' });
+      const user = await users.create({
+        displayName: 'Maya',
+        email: 'maya@example.com',
+        passwordHash: 'h',
+      });
 
       expect(user.id).toEqual(expect.any(String));
       expect(user).toMatchObject({ displayName: 'Maya', email: 'maya@example.com', role: 'USER' });
@@ -16,13 +20,22 @@ export function describeUserRepositoryContract(name: string, makeRepos: MakeRepo
 
     it('creates an ADMIN when asked', async () => {
       const { users } = await makeRepos();
-      const admin = await users.create({ displayName: 'Admin', email: 'a@example.com', passwordHash: 'h', role: 'ADMIN' });
+      const admin = await users.create({
+        displayName: 'Admin',
+        email: 'a@example.com',
+        passwordHash: 'h',
+        role: 'ADMIN',
+      });
       expect(admin.role).toBe('ADMIN');
     });
 
     it('stores the email lower-case', async () => {
       const { users } = await makeRepos();
-      const user = await users.create({ displayName: 'Maya', email: 'Maya@Example.COM', passwordHash: 'h' });
+      const user = await users.create({
+        displayName: 'Maya',
+        email: 'Maya@Example.COM',
+        passwordHash: 'h',
+      });
       expect(user.email).toBe('maya@example.com');
     });
 
@@ -36,7 +49,11 @@ export function describeUserRepositoryContract(name: string, makeRepos: MakeRepo
 
     it('finds a user by email with the hash, case-insensitively', async () => {
       const { users } = await makeRepos();
-      const created = await users.create({ displayName: 'Maya', email: 'maya@example.com', passwordHash: 'secret-hash' });
+      const created = await users.create({
+        displayName: 'Maya',
+        email: 'maya@example.com',
+        passwordHash: 'secret-hash',
+      });
 
       const found = await users.findByEmailWithHash('Maya@Example.com');
       expect(found).toMatchObject({ id: created.id, passwordHash: 'secret-hash' });
@@ -49,7 +66,11 @@ export function describeUserRepositoryContract(name: string, makeRepos: MakeRepo
 
     it('finds a user by id without the hash', async () => {
       const { users } = await makeRepos();
-      const created = await users.create({ displayName: 'Maya', email: 'maya@example.com', passwordHash: 'h' });
+      const created = await users.create({
+        displayName: 'Maya',
+        email: 'maya@example.com',
+        passwordHash: 'h',
+      });
 
       const found = await users.findById(created.id);
       expect(found).toMatchObject({ id: created.id, displayName: 'Maya' });

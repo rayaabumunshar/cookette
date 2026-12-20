@@ -4,21 +4,23 @@ import { InMemoryStore, isValidId } from './InMemoryStore';
 export class InMemorySessionRepository implements SessionRepository {
   constructor(private readonly store: InMemoryStore) {}
 
-  async create(input: { userId: string; expiresAt: Date }): Promise<Session> {
+  // The id is pre-allocated by the caller (it goes into the JWT before signing), and the
+  // session is stored complete, hash included, in one write.
+  async create(input: {
+    id: string;
+    userId: string;
+    tokenHash: string;
+    expiresAt: Date;
+  }): Promise<Session> {
     const row: Session = {
-      id: this.store.nextId(),
+      id: input.id,
       userId: input.userId,
-      tokenHash: '', // filled by setTokenHash once the JWT has been signed
+      tokenHash: input.tokenHash,
       expiresAt: input.expiresAt,
       revokedAt: null,
     };
     this.store.sessions.push(row);
     return { ...row };
-  }
-
-  async setTokenHash(id: string, tokenHash: string): Promise<void> {
-    const row = this.find(id);
-    if (row) row.tokenHash = tokenHash;
   }
 
   async findById(id: string): Promise<Session | null> {

@@ -9,6 +9,11 @@ export const MISSING_ID = 'f'.repeat(24);
 /** Not a valid ObjectId at all: repositories must answer null/false, never throw. */
 export const INVALID_ID = 'not-an-id';
 
+/** A fresh, valid 24-hex id, like the one a caller pre-allocates before signing a JWT. */
+export function newId(): string {
+  return Array.from({ length: 24 }, () => Math.floor(Math.random() * 16).toString(16)).join('');
+}
+
 let counter = 0;
 
 export function createUser(repos: Repositories, displayName = 'Cook'): Promise<User> {

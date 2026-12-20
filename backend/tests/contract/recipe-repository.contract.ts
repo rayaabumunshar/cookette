@@ -34,7 +34,10 @@ export function describeRecipeRepositoryContract(name: string, makeRepos: MakeRe
         const owner = await createUser(repos);
         const created = await createRecipe(repos, owner.id);
 
-        expect(await repos.recipes.findById(created.id)).toMatchObject({ id: created.id, title: created.title });
+        expect(await repos.recipes.findById(created.id)).toMatchObject({
+          id: created.id,
+          title: created.title,
+        });
       });
 
       it('returns null for a missing or malformed id', async () => {
@@ -77,18 +80,29 @@ export function describeRecipeRepositoryContract(name: string, makeRepos: MakeRe
           instructions: 'New steps',
         });
 
-        expect(updated).toMatchObject({ title: 'New title', ingredients: ['x'], instructions: 'New steps' });
+        expect(updated).toMatchObject({
+          title: 'New title',
+          ingredients: ['x'],
+          instructions: 'New steps',
+        });
         expect(await repos.recipes.findById(created.id)).toMatchObject({ title: 'New title' });
       });
 
       it('supports a partial change and leaves other fields alone', async () => {
         const repos = await makeRepos();
         const owner = await createUser(repos);
-        const created = await createRecipe(repos, owner.id, { title: 'Keep', instructions: 'Keep steps' });
+        const created = await createRecipe(repos, owner.id, {
+          title: 'Keep',
+          instructions: 'Keep steps',
+        });
 
         const updated = await repos.recipes.update(created.id, { title: 'Changed' });
 
-        expect(updated).toMatchObject({ title: 'Changed', instructions: 'Keep steps', ingredients: created.ingredients });
+        expect(updated).toMatchObject({
+          title: 'Changed',
+          instructions: 'Keep steps',
+          ingredients: created.ingredients,
+        });
       });
 
       it('ignores any field that is not title/ingredients/instructions', async () => {
@@ -103,7 +117,12 @@ export function describeRecipeRepositoryContract(name: string, makeRepos: MakeRe
           ownerId: other.id,
         } as never);
 
-        expect(updated).toMatchObject({ title: 'Sneaky', status: 'PRIVATE', ownerId: owner.id, publishedAt: null });
+        expect(updated).toMatchObject({
+          title: 'Sneaky',
+          status: 'PRIVATE',
+          ownerId: owner.id,
+          publishedAt: null,
+        });
       });
 
       it('returns null for a missing or malformed id', async () => {
@@ -188,7 +207,12 @@ export function describeRecipeRepositoryContract(name: string, makeRepos: MakeRe
 
         const found = await repos.published.findPublishedById(recipe.id);
 
-        expect(found).toMatchObject({ id: recipe.id, ownerId: owner.id, ownerName: 'Maya', status: 'PUBLISHED' });
+        expect(found).toMatchObject({
+          id: recipe.id,
+          ownerId: owner.id,
+          ownerName: 'Maya',
+          status: 'PUBLISHED',
+        });
       });
 
       it('fills ownerName on list results too', async () => {
@@ -224,12 +248,22 @@ export function describeRecipeRepositoryContract(name: string, makeRepos: MakeRe
       it('searches title and ingredients, case-insensitively', async () => {
         const repos = await makeRepos();
         const owner = await createUser(repos);
-        await createPublished(repos, owner.id, d(1), { title: 'Rose Cupcakes', ingredients: ['flour'] });
-        await createPublished(repos, owner.id, d(2), { title: 'Salad', ingredients: ['Halloumi', 'mint'] });
+        await createPublished(repos, owner.id, d(1), {
+          title: 'Rose Cupcakes',
+          ingredients: ['flour'],
+        });
+        await createPublished(repos, owner.id, d(2), {
+          title: 'Salad',
+          ingredients: ['Halloumi', 'mint'],
+        });
         await createPublished(repos, owner.id, d(3), { title: 'Soup', ingredients: ['lentils'] });
 
         const byTitle = await repos.published.findPublished({ q: 'ROSE', page: 1, limit: 20 });
-        const byIngredient = await repos.published.findPublished({ q: 'halloumi', page: 1, limit: 20 });
+        const byIngredient = await repos.published.findPublished({
+          q: 'halloumi',
+          page: 1,
+          limit: 20,
+        });
 
         expect(byTitle.items.map((r) => r.title)).toEqual(['Rose Cupcakes']);
         expect(byIngredient.items.map((r) => r.title)).toEqual(['Salad']);

@@ -3,8 +3,13 @@ import type { Role, User, UserRepository, UserWithHash } from '../types';
 import { InMemoryStore, isValidId } from './InMemoryStore';
 
 function toUser(row: UserWithHash): User {
-  const { passwordHash: _passwordHash, ...user } = row;
-  return { ...user };
+  return {
+    id: row.id,
+    displayName: row.displayName,
+    email: row.email,
+    role: row.role,
+    createdAt: row.createdAt,
+  };
 }
 
 export class InMemoryUserRepository implements UserRepository {

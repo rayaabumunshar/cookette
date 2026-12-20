@@ -15,14 +15,21 @@ export function describeImportedLinkRepositoryContract(name: string, makeRepos: 
       });
 
       expect(link.id).toEqual(expect.any(String));
-      expect(link).toMatchObject({ url: 'https://www.tiktok.com/@maya/video/1', sourcePlatform: 'TIKTOK' });
+      expect(link).toMatchObject({
+        url: 'https://www.tiktok.com/@maya/video/1',
+        sourcePlatform: 'TIKTOK',
+      });
       expect(link.createdAt).toBeInstanceOf(Date);
     });
 
     it('throws DuplicateKeyError when a user imports the same URL twice', async () => {
       const repos = await makeRepos();
       const user = await createUser(repos);
-      const input = { userId: user.id, url: 'https://example.com/a', sourcePlatform: 'OTHER' as const };
+      const input = {
+        userId: user.id,
+        url: 'https://example.com/a',
+        sourcePlatform: 'OTHER' as const,
+      };
       await repos.importedLinks.create(input);
 
       await expect(repos.importedLinks.create(input)).rejects.toBeInstanceOf(DuplicateKeyError);
@@ -35,16 +42,30 @@ export function describeImportedLinkRepositoryContract(name: string, makeRepos: 
       const url = 'https://example.com/shared';
 
       await repos.importedLinks.create({ userId: a.id, url, sourcePlatform: 'OTHER' });
-      await expect(repos.importedLinks.create({ userId: b.id, url, sourcePlatform: 'OTHER' })).resolves.toBeDefined();
+      await expect(
+        repos.importedLinks.create({ userId: b.id, url, sourcePlatform: 'OTHER' }),
+      ).resolves.toBeDefined();
     });
 
     it('lists only the user’s links, newest first', async () => {
       const repos = await makeRepos();
       const a = await createUser(repos);
       const b = await createUser(repos);
-      await repos.importedLinks.create({ userId: a.id, url: 'https://example.com/1', sourcePlatform: 'OTHER' });
-      await repos.importedLinks.create({ userId: b.id, url: 'https://example.com/b', sourcePlatform: 'OTHER' });
-      await repos.importedLinks.create({ userId: a.id, url: 'https://example.com/2', sourcePlatform: 'INSTAGRAM' });
+      await repos.importedLinks.create({
+        userId: a.id,
+        url: 'https://example.com/1',
+        sourcePlatform: 'OTHER',
+      });
+      await repos.importedLinks.create({
+        userId: b.id,
+        url: 'https://example.com/b',
+        sourcePlatform: 'OTHER',
+      });
+      await repos.importedLinks.create({
+        userId: a.id,
+        url: 'https://example.com/2',
+        sourcePlatform: 'INSTAGRAM',
+      });
 
       const list = await repos.importedLinks.findByUser(a.id);
 
