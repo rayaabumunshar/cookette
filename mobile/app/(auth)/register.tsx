@@ -1,9 +1,135 @@
-import { Text, View } from 'react-native';
+import { useRouter } from 'expo-router';
+import { useState } from 'react';
+import { StyleSheet, Text, View } from 'react-native';
+
+import { AppButton, ErrorBanner, Screen, TextField } from '../../src/components';
+import { useAuth } from '../../src/auth/AuthContext';
+import { colors, spacing, typography } from '../../src/theme';
+import { describeApiError } from '../../src/utils/apiErrors';
+import {
+  validateRegisterForm,
+  type FieldErrors,
+  type RegisterFormField,
+  type RegisterFormValues,
+} from '../../src/utils/validation';
+
+// Fields the server can report errors for (the confirmation never leaves the phone).
+const SERVER_FIELDS = ['displayName', 'email', 'password'] as const;
+
+const EMPTY_VALUES: RegisterFormValues = {
+  displayName: '',
+  email: '',
+  password: '',
+  confirmPassword: '',
+};
 
 export default function RegisterScreen() {
+  const { register } = useAuth();
+  const router = useRouter();
+
+  const [values, setValues] = useState<RegisterFormValues>(EMPTY_VALUES);
+  const [errors, setErrors] = useState<FieldErrors<RegisterFormField>>({});
+  const [banner, setBanner] = useState<string | null>(null);
+  const [submitting, setSubmitting] = useState(false);
+
+  // Typing in a field clears that field's error.
+  const change = (field: RegisterFormField) => (text: string) => {
+    setValues((current) => ({ ...current, [field]: text }));
+    setErrors((current) => ({ ...current, [field]: undefined }));
+  };
+
+  const submit = async () => {
+    if (submitting) return;
+    setBanner(null);
+
+    const clientErrors = validateRegisterForm(values);
+    if (Object.keys(clientErrors).length > 0) {
+      setErrors(clientErrors);
+      return;
+    }
+
+    setErrors({});
+    setSubmitting(true);
+    try {
+      // displayName, email and password only: the confirmation is not sent.
+      await register({
+        displayName: values.displayName.trim(),
+        email: values.email.trim().toLowerCase(),
+        password: values.password,
+      });
+      router.replace('/(tabs)/my-recipes');
+    } catch (error) {
+      const described = describeApiError(error, SERVER_FIELDS);
+      setErrors(described.fields);
+      setBanner(described.banner);
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
   return (
-    <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}>
-      <Text>Coming soon</Text>
-    </View>
+    <Screen scroll>
+      <View style={styles.header}>
+        <Text style={styles.title} accessibilityRole="header">
+          Welcome to Cookette
+        </Text>
+        <Text style={styles.tagline}>Keep your recipes, share the ones you love.</Text>
+      </View>
+
+      {banner ? <ErrorBanner message={banner} /> : null}
+
+      <TextField
+        label="Name"
+        value={values.displayName}
+        onChangeText={change('displayName')}
+        error={errors.displayName}
+        autoCapitalize="words"
+        placeholder="Your name"
+      />
+      <TextField
+        label="Email"
+        value={values.email}
+        onChangeText={change('email')}
+        error={errors.email}
+        keyboardType="email-address"
+        autoCapitalize="none"
+        placeholder="you@example.com"
+      />
+      <TextField
+        label="Password"
+        value={values.password}
+        onChangeText={change('password')}
+        error={errors.password}
+        secureTextEntry
+        autoCapitalize="none"
+        placeholder="At least 8 characters, a letter and a number"
+      />
+      <TextField
+        label="Confirm password"
+        value={values.confirmPassword}
+        onChangeText={change('confirmPassword')}
+        error={errors.confirmPassword}
+        secureTextEntry
+        autoCapitalize="none"
+      />
+
+      <AppButton title="Create account" onPress={submit} loading={submitting} />
+
+      <View style={styles.footer}>
+        <AppButton
+          title="Already have an account? Log in"
+          variant="ghost"
+          disabled={submitting}
+          onPress={() => router.replace('/(auth)/login')}
+        />
+      </View>
+    </Screen>
   );
 }
+
+const styles = StyleSheet.create({
+  header: { marginTop: spacing.xl, marginBottom: spacing.xl },
+  title: { ...typography.title, color: colors.text },
+  tagline: { ...typography.body, color: colors.textMuted, marginTop: spacing.xs },
+  footer: { marginTop: spacing.lg, alignItems: 'center' },
+});
