@@ -1,10 +1,10 @@
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
-import { AppButton, ErrorBanner, Screen, TextField } from '../../src/components';
+import { AppButton, BrandHeader, ErrorBanner, Screen, TextField } from '../../src/components';
 import { useAuth } from '../../src/auth/AuthContext';
-import { colors, spacing, typography } from '../../src/theme';
+import { spacing } from '../../src/theme';
 import { describeApiError } from '../../src/utils/apiErrors';
 import { validateLogin, type FieldErrors } from '../../src/utils/validation';
 
@@ -42,7 +42,7 @@ export default function LoginScreen() {
     setSubmitting(true);
     try {
       await signIn({ email: values.email.trim().toLowerCase(), password: values.password });
-      router.replace('/(tabs)/my-recipes');
+      // The route guard in app/_layout.tsx moves a signed-in user off this screen.
     } catch (error) {
       // A wrong email or password is a 401 INVALID_CREDENTIALS: the server's message becomes the banner.
       const described = describeApiError(error, SERVER_FIELDS);
@@ -55,12 +55,7 @@ export default function LoginScreen() {
 
   return (
     <Screen scroll>
-      <View style={styles.header}>
-        <Text style={styles.title} accessibilityRole="header">
-          Welcome back
-        </Text>
-        <Text style={styles.tagline}>Log in to your recipe box.</Text>
-      </View>
+      <BrandHeader title="Welcome back" subtitle="Log in to your recipe box." />
 
       {banner ? <ErrorBanner message={banner} /> : null}
 
@@ -71,6 +66,8 @@ export default function LoginScreen() {
         error={errors.email}
         keyboardType="email-address"
         autoCapitalize="none"
+        autoComplete="email"
+        returnKeyType="next"
         placeholder="you@example.com"
       />
       <TextField
@@ -80,9 +77,14 @@ export default function LoginScreen() {
         error={errors.password}
         secureTextEntry
         autoCapitalize="none"
+        autoComplete="password"
+        returnKeyType="done"
+        onSubmitEditing={submit}
       />
 
-      <AppButton title="Log in" onPress={submit} loading={submitting} />
+      <View style={styles.action}>
+        <AppButton title="Log in" onPress={submit} loading={submitting} />
+      </View>
 
       <View style={styles.footer}>
         <AppButton
@@ -97,8 +99,6 @@ export default function LoginScreen() {
 }
 
 const styles = StyleSheet.create({
-  header: { marginTop: spacing.xl, marginBottom: spacing.xl },
-  title: { ...typography.title, color: colors.text },
-  tagline: { ...typography.body, color: colors.textMuted, marginTop: spacing.xs },
+  action: { marginTop: spacing.sm },
   footer: { marginTop: spacing.lg, alignItems: 'center' },
 });

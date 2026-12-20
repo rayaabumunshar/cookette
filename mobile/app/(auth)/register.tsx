@@ -1,10 +1,10 @@
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
-import { AppButton, ErrorBanner, Screen, TextField } from '../../src/components';
+import { AppButton, BrandHeader, ErrorBanner, Screen, TextField } from '../../src/components';
 import { useAuth } from '../../src/auth/AuthContext';
-import { colors, spacing, typography } from '../../src/theme';
+import { spacing } from '../../src/theme';
 import { describeApiError } from '../../src/utils/apiErrors';
 import {
   validateRegisterForm,
@@ -57,7 +57,7 @@ export default function RegisterScreen() {
         email: values.email.trim().toLowerCase(),
         password: values.password,
       });
-      router.replace('/(tabs)/my-recipes');
+      // The route guard in app/_layout.tsx moves a signed-in user off this screen.
     } catch (error) {
       const described = describeApiError(error, SERVER_FIELDS);
       setErrors(described.fields);
@@ -69,12 +69,10 @@ export default function RegisterScreen() {
 
   return (
     <Screen scroll>
-      <View style={styles.header}>
-        <Text style={styles.title} accessibilityRole="header">
-          Welcome to Cookette
-        </Text>
-        <Text style={styles.tagline}>Keep your recipes, share the ones you love.</Text>
-      </View>
+      <BrandHeader
+        title="Create your account"
+        subtitle="Keep your recipes, share the ones you love."
+      />
 
       {banner ? <ErrorBanner message={banner} /> : null}
 
@@ -84,6 +82,8 @@ export default function RegisterScreen() {
         onChangeText={change('displayName')}
         error={errors.displayName}
         autoCapitalize="words"
+        autoComplete="name"
+        returnKeyType="next"
         placeholder="Your name"
       />
       <TextField
@@ -93,6 +93,8 @@ export default function RegisterScreen() {
         error={errors.email}
         keyboardType="email-address"
         autoCapitalize="none"
+        autoComplete="email"
+        returnKeyType="next"
         placeholder="you@example.com"
       />
       <TextField
@@ -102,7 +104,9 @@ export default function RegisterScreen() {
         error={errors.password}
         secureTextEntry
         autoCapitalize="none"
-        placeholder="At least 8 characters, a letter and a number"
+        autoComplete="password-new"
+        returnKeyType="next"
+        placeholder="8+ characters, a letter and a number"
       />
       <TextField
         label="Confirm password"
@@ -111,9 +115,14 @@ export default function RegisterScreen() {
         error={errors.confirmPassword}
         secureTextEntry
         autoCapitalize="none"
+        autoComplete="password-new"
+        returnKeyType="done"
+        onSubmitEditing={submit}
       />
 
-      <AppButton title="Create account" onPress={submit} loading={submitting} />
+      <View style={styles.action}>
+        <AppButton title="Create account" onPress={submit} loading={submitting} />
+      </View>
 
       <View style={styles.footer}>
         <AppButton
@@ -128,8 +137,6 @@ export default function RegisterScreen() {
 }
 
 const styles = StyleSheet.create({
-  header: { marginTop: spacing.xl, marginBottom: spacing.xl },
-  title: { ...typography.title, color: colors.text },
-  tagline: { ...typography.body, color: colors.textMuted, marginTop: spacing.xs },
+  action: { marginTop: spacing.sm },
   footer: { marginTop: spacing.lg, alignItems: 'center' },
 });

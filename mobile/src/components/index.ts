@@ -1,6 +1,7 @@
 export { AppButton, type ButtonVariant } from './AppButton';
 export { Badge, type BadgeTone } from './Badge';
 export { badgeTone } from './badgeTone';
+export { BrandHeader } from './BrandHeader';
 export { EmptyState } from './EmptyState';
 export { ErrorBanner } from './ErrorBanner';
 export { LoadingView } from './LoadingView';

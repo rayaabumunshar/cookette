@@ -1,3 +1,5 @@
+import Ionicons from '@expo/vector-icons/Ionicons';
+import type { ComponentProps } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 
 import { colors, spacing, typography } from '../theme';
@@ -8,11 +10,18 @@ type EmptyStateProps = {
   body?: string;
   actionLabel?: string;
   onAction?: () => void;
+  /** Optional Ionicons name shown in a soft circle above the title. */
+  icon?: ComponentProps<typeof Ionicons>['name'];
 };
 
-export function EmptyState({ title, body, actionLabel, onAction }: EmptyStateProps) {
+export function EmptyState({ title, body, actionLabel, onAction, icon }: EmptyStateProps) {
   return (
     <View style={styles.container}>
+      {icon ? (
+        <View style={styles.iconCircle}>
+          <Ionicons name={icon} size={32} color={colors.primaryPressed} />
+        </View>
+      ) : null}
       <Text style={styles.title}>{title}</Text>
       {body ? <Text style={styles.body}>{body}</Text> : null}
       {actionLabel && onAction ? (
@@ -26,7 +35,22 @@ export function EmptyState({ title, body, actionLabel, onAction }: EmptyStatePro
 
 const styles = StyleSheet.create({
   container: { alignItems: 'center', justifyContent: 'center', padding: spacing.xxl },
+  iconCircle: {
+    width: 72,
+    height: 72,
+    borderRadius: 36,
+    backgroundColor: colors.blush,
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginBottom: spacing.lg,
+  },
   title: { ...typography.heading, color: colors.text, textAlign: 'center' },
-  body: { ...typography.body, color: colors.textMuted, textAlign: 'center', marginTop: spacing.sm },
+  body: {
+    ...typography.body,
+    color: colors.textMuted,
+    textAlign: 'center',
+    marginTop: spacing.sm,
+    maxWidth: 300,
+  },
   action: { marginTop: spacing.xl },
 });

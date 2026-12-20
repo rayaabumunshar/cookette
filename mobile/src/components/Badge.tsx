@@ -1,6 +1,6 @@
 import { StyleSheet, Text, View } from 'react-native';
 
-import { colors, radius, spacing, typography } from '../theme';
+import { colors, radius, spacing } from '../theme';
 
 export type BadgeTone = 'private' | 'published' | 'neutral';
 
@@ -30,7 +30,7 @@ const styles = StyleSheet.create({
     alignSelf: 'flex-start',
     borderRadius: radius.pill,
     paddingHorizontal: spacing.md,
-    paddingVertical: spacing.xs,
+    paddingVertical: spacing.xs + 1,
   },
-  label: { ...typography.caption, fontWeight: '600' },
+  label: { fontSize: 12, lineHeight: 16, fontWeight: '700', letterSpacing: 0.4 },
 });
