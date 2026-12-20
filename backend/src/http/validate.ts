@@ -29,11 +29,9 @@ export function validate(schemas: Schemas): RequestHandler {
       if (!schema) continue;
       const result = schema.safeParse(req[part]);
       if (!result.success) {
+        // Paths are bare field names ("email", not "body.email"): the mobile app maps them to form fields.
         details.push(
-          ...zodDetails(result.error).map((d) => ({
-            path: d.path ? `${part}.${d.path}` : part,
-            message: d.message,
-          })),
+          ...zodDetails(result.error).map((d) => ({ path: d.path || part, message: d.message })),
         );
         continue;
       }

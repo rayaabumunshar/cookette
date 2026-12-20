@@ -19,13 +19,13 @@ describe('validate()', () => {
     expect(req.body).toEqual({ email: 'a@b.co', name: 'Jo' });
   });
 
-  it('reports field problems as details with a body. prefix', () => {
+  it('reports field problems as details with bare field names', () => {
     const next = run({ body: { email: 'nope', name: 'J' } }, { body: bodySchema });
     const error = next.mock.calls[0][0] as AppError;
     expect(error).toBeInstanceOf(AppError);
     expect(error.status).toBe(400);
     expect(error.code).toBe('VALIDATION_ERROR');
-    expect(error.details?.map((d) => d.path).sort()).toEqual(['body.email', 'body.name']);
+    expect(error.details?.map((d) => d.path).sort()).toEqual(['email', 'name']);
   });
 
   it('rejects unknown keys when the schema is strict', () => {
