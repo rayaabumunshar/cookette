@@ -1,0 +1,2 @@
+# Store and check out text files with LF everywhere (Prettier and CI expect LF; Windows would otherwise use CRLF).
+* text=auto eol=lf
