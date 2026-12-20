@@ -1,6 +1,5 @@
 import { Router } from 'express';
-import { notImplemented } from '../../http/not-implemented';
-import { created, ok } from '../../http/respond';
+import { created, noContent, ok } from '../../http/respond';
 import { validate } from '../../http/validate';
 import { requireAuth } from '../../middleware/auth';
 import { loginSchema, registerSchema, type LoginInput, type RegisterInput } from './auth.schemas';
@@ -23,6 +22,10 @@ export function authRoutes(service: AuthService): Router {
     ok(res, await service.getCurrentUser(req.auth!.userId));
   });
 
-  router.post('/logout', notImplemented);
+  router.post('/logout', requireAuth, async (req, res) => {
+    await service.logout(req.auth!.sessionId);
+    noContent(res);
+  });
+
   return router;
 }

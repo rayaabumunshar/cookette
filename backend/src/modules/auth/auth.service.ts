@@ -73,6 +73,14 @@ export class AuthService {
     return toUserDTO(user);
   }
 
+  /**
+   * Ends the session the request was made with. Only that session is revoked: the same user's other
+   * sessions (other devices) keep working. requireAuth has already proved the session is live.
+   */
+  async logout(sessionId: string): Promise<void> {
+    await this.sessions.revoke(sessionId, new Date());
+  }
+
   private getDummyHash(): Promise<string> {
     this.dummyHash ??= hashPassword('dummy-password-for-timing-only', this.config.BCRYPT_ROUNDS);
     return this.dummyHash;
