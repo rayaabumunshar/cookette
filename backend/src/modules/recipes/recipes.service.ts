@@ -1,4 +1,4 @@
-import type { RecipeDTO, RecipeInput } from '../../contracts/api-types';
+import type { RecipeDTO, RecipeInput, RecipePatch } from '../../contracts/api-types';
 import { AppError } from '../../http/errors';
 import type { RecipeRepository, SavedRecipeRepository } from '../../repositories/types';
 import { toRecipeDTO } from './recipes.mappers';
@@ -32,5 +32,20 @@ export class RecipeService {
     if (!recipe) throw AppError.notFound('Recipe not found.');
     if (recipe.ownerId !== userId) throw AppError.forbidden('This recipe belongs to someone else.');
     return toRecipeDTO(recipe);
+  }
+
+  /**
+   * Changes the text of the caller's recipe. getOwn runs first (404 / 403), so nothing is written for
+   * someone else's recipe. Status and owner are never touched: a published recipe stays published.
+   */
+  async update(userId: string, recipeId: string, patch: RecipePatch): Promise<RecipeDTO> {
+    await this.getOwn(userId, recipeId);
+    const updated = await this.recipes.update(recipeId, {
+      title: patch.title,
+      ingredients: patch.ingredients,
+      instructions: patch.instructions,
+    });
+    if (!updated) throw AppError.notFound('Recipe not found.');
+    return toRecipeDTO(updated);
   }
 }

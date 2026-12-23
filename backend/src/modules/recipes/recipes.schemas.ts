@@ -30,3 +30,15 @@ export const recipeInputSchema = z.strictObject({
 });
 
 export type RecipeInputParsed = z.infer<typeof recipeInputSchema>;
+
+/**
+ * Edit: the same rules as create, each field optional, but at least one must be sent.
+ * Still strict, so `status`, `ownerId` and friends are rejected here too.
+ */
+export const recipePatchSchema = recipeInputSchema
+  .partial()
+  .refine((patch) => Object.keys(patch).length > 0, {
+    message: 'Send at least one of title, ingredients or instructions.',
+  });
+
+export type RecipePatchParsed = z.infer<typeof recipePatchSchema>;

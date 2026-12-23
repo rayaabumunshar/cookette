@@ -52,6 +52,7 @@ function RootNavigator() {
         <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
         <Stack.Screen name="recipes/new" options={{ title: 'New recipe' }} />
         <Stack.Screen name="recipes/[id]/index" options={{ title: 'Recipe' }} />
+        <Stack.Screen name="recipes/[id]/edit" options={{ title: 'Edit recipe' }} />
       </Stack>
       <ShareIntentGate />
       {/* Covers the screens until we know whether a valid session exists (and the fonts are in),

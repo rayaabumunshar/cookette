@@ -21,11 +21,18 @@ type RecipeFormProps = {
   /** Pre-filled values, used by the edit screen. */
   initialValues?: RecipeInput;
   submitLabel: string;
+  /** True when editing a recipe that is already in the community, so the note says so. */
+  published?: boolean;
   /** Saves the recipe. Throw (reject) to show an error; the form reads the field messages from it. */
   onSubmit: (input: RecipeInput) => Promise<void>;
 };
 
-export function RecipeForm({ initialValues, submitLabel, onSubmit }: RecipeFormProps) {
+export function RecipeForm({
+  initialValues,
+  submitLabel,
+  published = false,
+  onSubmit,
+}: RecipeFormProps) {
   const [title, setTitle] = useState(initialValues?.title ?? '');
   const [ingredientsText, setIngredientsText] = useState(initialValues?.ingredients.join('\n') ?? '');
   const [instructions, setInstructions] = useState(initialValues?.instructions ?? '');
@@ -112,8 +119,14 @@ export function RecipeForm({ initialValues, submitLabel, onSubmit }: RecipeFormP
       />
 
       <View style={styles.privacy} accessibilityRole="text">
-        <Ionicons name="lock-closed" size={16} color={colors.primaryPressed} />
-        <Text style={styles.privacyText}>Private until you publish it</Text>
+        <Ionicons
+          name={published ? 'earth' : 'lock-closed'}
+          size={16}
+          color={colors.primaryPressed}
+        />
+        <Text style={styles.privacyText}>
+          {published ? 'Changes show in the community' : 'Private until you publish it'}
+        </Text>
       </View>
 
       <AppButton title={submitLabel} onPress={submit} loading={submitting} />

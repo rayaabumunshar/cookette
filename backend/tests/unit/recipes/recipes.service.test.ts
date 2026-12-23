@@ -121,3 +121,50 @@ describe('RecipeService.getOwn', () => {
     });
   });
 });
+
+describe('RecipeService.update', () => {
+  const owner = 'a'.repeat(24);
+
+  it('changes only the fields that were sent', async () => {
+    const { service } = setup();
+    const created = await service.create(owner, input);
+
+    const updated = await service.update(owner, created.id, { title: 'Strawberry cupcakes' });
+
+    expect(updated).toMatchObject({ ...input, title: 'Strawberry cupcakes', ownerId: owner });
+    expect(await service.getOwn(owner, created.id)).toEqual(updated);
+  });
+
+  it('403 for someone else, and nothing changes', async () => {
+    const { service } = setup();
+    const created = await service.create(owner, input);
+
+    await expect(
+      service.update('b'.repeat(24), created.id, { title: 'Hijacked' }),
+    ).rejects.toMatchObject({ status: 403, code: 'FORBIDDEN' });
+    expect(await service.getOwn(owner, created.id)).toEqual(created);
+  });
+
+  it.each([
+    ['an unknown id', 'c'.repeat(24)],
+    ['a malformed id', 'not-an-id'],
+  ])('404 for %s', async (_label, id) => {
+    const { service } = setup();
+    await expect(service.update(owner, id, { title: 'x' })).rejects.toMatchObject({
+      status: 404,
+    });
+  });
+
+  it('keeps a published recipe published, and the published view shows the change', async () => {
+    const { repos, service } = setup();
+    const created = await service.create(owner, input);
+    const at = new Date('2026-12-01T10:00:00.000Z');
+    await repos.recipes.markPublished(created.id, at);
+
+    const updated = await service.update(owner, created.id, { title: 'New name' });
+
+    expect(updated.status).toBe('PUBLISHED');
+    expect(updated.publishedAt).toBe(at.toISOString());
+    expect((await repos.published.findPublishedById(created.id))?.title).toBe('New name');
+  });
+});

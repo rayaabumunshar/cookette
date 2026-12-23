@@ -3,7 +3,12 @@ import { created, ok } from '../../http/respond';
 import { notImplemented } from '../../http/not-implemented';
 import { validate } from '../../http/validate';
 import { requireAuth } from '../../middleware/auth';
-import { recipeInputSchema, type RecipeInputParsed } from './recipes.schemas';
+import {
+  recipeInputSchema,
+  recipePatchSchema,
+  type RecipeInputParsed,
+  type RecipePatchParsed,
+} from './recipes.schemas';
 import type { RecipeService } from './recipes.service';
 
 export function recipesRoutes(service: RecipeService): Router {
@@ -24,8 +29,12 @@ export function recipesRoutes(service: RecipeService): Router {
     ok(res, await service.getOwn(req.auth!.userId, String(req.params.id)));
   });
 
-  // The rest arrive with COOK-22 to COOK-24.
-  router.patch('/:id', notImplemented);
+  router.patch('/:id', requireAuth, validate({ body: recipePatchSchema }), async (req, res) => {
+    const patch = req.body as RecipePatchParsed;
+    ok(res, await service.update(req.auth!.userId, String(req.params.id), patch));
+  });
+
+  // The rest arrive with COOK-23 and COOK-24.
   router.delete('/:id', notImplemented);
   router.patch('/:id/publish', notImplemented);
   return router;

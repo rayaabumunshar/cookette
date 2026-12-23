@@ -1,5 +1,5 @@
 import { apiRequest } from '../client';
-import { createRecipe, getRecipe, listRecipes } from '../recipes';
+import { createRecipe, getRecipe, listRecipes, updateRecipe } from '../recipes';
 import type { RecipeDTO, RecipeInput } from '../types';
 
 jest.mock('../client');
@@ -54,5 +54,18 @@ describe('getRecipe', () => {
     jest.mocked(apiRequest).mockResolvedValue({});
     await getRecipe('a/b?c');
     expect(apiRequest).toHaveBeenCalledWith('/recipes/a%2Fb%3Fc');
+  });
+});
+
+describe('updateRecipe', () => {
+  it('PATCHes /recipes/:id with only the given fields and returns the result', async () => {
+    const recipe = { id: 'r1' } as RecipeDTO;
+    jest.mocked(apiRequest).mockResolvedValue(recipe);
+
+    await expect(updateRecipe('r1', { title: 'Tart' })).resolves.toBe(recipe);
+    expect(apiRequest).toHaveBeenCalledWith('/recipes/r1', {
+      method: 'PATCH',
+      body: { title: 'Tart' },
+    });
   });
 });
