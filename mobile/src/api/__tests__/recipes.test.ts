@@ -1,8 +1,10 @@
 import { apiRequest } from '../client';
-import { createRecipe } from '../recipes';
+import { createRecipe, getRecipe, listRecipes } from '../recipes';
 import type { RecipeDTO, RecipeInput } from '../types';
 
 jest.mock('../client');
+
+beforeEach(() => jest.mocked(apiRequest).mockReset());
 
 const input: RecipeInput = {
   title: 'Pink lemonade cupcakes',
@@ -26,5 +28,31 @@ describe('createRecipe', () => {
     jest.mocked(apiRequest).mockRejectedValue(failure);
 
     await expect(createRecipe(input)).rejects.toBe(failure);
+  });
+});
+
+describe('listRecipes', () => {
+  it('GETs /recipes (with the token) and returns the items', async () => {
+    const items = [{ id: 'r1' }, { id: 'r2' }] as RecipeDTO[];
+    jest.mocked(apiRequest).mockResolvedValue({ items });
+
+    await expect(listRecipes()).resolves.toBe(items);
+    expect(apiRequest).toHaveBeenCalledWith('/recipes');
+  });
+});
+
+describe('getRecipe', () => {
+  it('GETs /recipes/:id and returns the recipe', async () => {
+    const recipe = { id: 'r1' } as RecipeDTO;
+    jest.mocked(apiRequest).mockResolvedValue(recipe);
+
+    await expect(getRecipe('r1')).resolves.toBe(recipe);
+    expect(apiRequest).toHaveBeenCalledWith('/recipes/r1');
+  });
+
+  it('escapes the id so it cannot change the path', async () => {
+    jest.mocked(apiRequest).mockResolvedValue({});
+    await getRecipe('a/b?c');
+    expect(apiRequest).toHaveBeenCalledWith('/recipes/a%2Fb%3Fc');
   });
 });
