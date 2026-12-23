@@ -48,4 +48,14 @@ export class RecipeService {
     if (!updated) throw AppError.notFound('Recipe not found.');
     return toRecipeDTO(updated);
   }
+
+  /**
+   * Deletes the caller's recipe (404 / 403 first, so nothing happens to someone else's), then removes it
+   * from everyone's Saved collection, so no user is left with a saved recipe that no longer exists.
+   */
+  async deleteOwn(userId: string, recipeId: string): Promise<void> {
+    await this.getOwn(userId, recipeId);
+    await this.recipes.deleteById(recipeId);
+    await this.saved.deleteAllForRecipe(recipeId);
+  }
 }

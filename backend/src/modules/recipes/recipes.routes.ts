@@ -1,5 +1,5 @@
 import { Router } from 'express';
-import { created, ok } from '../../http/respond';
+import { created, noContent, ok } from '../../http/respond';
 import { notImplemented } from '../../http/not-implemented';
 import { validate } from '../../http/validate';
 import { requireAuth } from '../../middleware/auth';
@@ -34,8 +34,12 @@ export function recipesRoutes(service: RecipeService): Router {
     ok(res, await service.update(req.auth!.userId, String(req.params.id), patch));
   });
 
-  // The rest arrive with COOK-23 and COOK-24.
-  router.delete('/:id', notImplemented);
+  router.delete('/:id', requireAuth, async (req, res) => {
+    await service.deleteOwn(req.auth!.userId, String(req.params.id));
+    noContent(res);
+  });
+
+  // Publishing arrives with COOK-24.
   router.patch('/:id/publish', notImplemented);
   return router;
 }

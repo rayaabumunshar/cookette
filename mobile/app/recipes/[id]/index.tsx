@@ -1,6 +1,6 @@
 import { useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router';
 import { useCallback, useState } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { Alert, StyleSheet, Text, View } from 'react-native';
 
 import {
   AppButton,
@@ -11,7 +11,8 @@ import {
   Toast,
   badgeTone,
 } from '../../../src/components';
-import { takeFlash } from '../../../src/features/recipes/flash';
+import { deleteRecipe } from '../../../src/api/recipes';
+import { setFlash, takeFlash } from '../../../src/features/recipes/flash';
 import { formatDate, ingredientCount, statusLabel } from '../../../src/features/recipes/format';
 import { canRetry, loadErrorMessage } from '../../../src/features/recipes/loadError';
 import { useRecipe } from '../../../src/features/recipes/useRecipe';
@@ -23,6 +24,8 @@ export default function RecipeDetailsScreen() {
   const { recipe, error, retry } = useRecipe(String(id));
   const [toast, setToast] = useState<string | null>(null);
   const hideToast = useCallback(() => setToast(null), []);
+  const [deleting, setDeleting] = useState(false);
+  const [deleteError, setDeleteError] = useState<string | null>(null);
 
   // Show the message left by the screen we are coming back from, for example "Changes saved".
   useFocusEffect(
@@ -51,6 +54,26 @@ export default function RecipeDetailsScreen() {
 
   const added = formatDate(recipe.createdAt);
 
+  const remove = async () => {
+    setDeleting(true);
+    setDeleteError(null);
+    try {
+      await deleteRecipe(recipe.id);
+      setFlash('Recipe deleted');
+      router.dismissTo('/(tabs)/my-recipes');
+    } catch (e) {
+      setDeleteError(loadErrorMessage(e));
+      setDeleting(false);
+    }
+  };
+
+  const confirmDelete = () => {
+    Alert.alert('Delete this recipe?', "This can't be undone.", [
+      { text: 'Keep it', style: 'cancel' },
+      { text: 'Delete', style: 'destructive', onPress: () => void remove() },
+    ]);
+  };
+
   return (
     <View style={styles.fill}>
       <Screen scroll>
@@ -77,11 +100,13 @@ export default function RecipeDetailsScreen() {
         </View>
 
         <View style={styles.actions}>
+          {deleteError ? <ErrorBanner message={deleteError} /> : null}
           <AppButton
             title="Edit recipe"
             variant="secondary"
             onPress={() => router.push(`/recipes/${recipe.id}/edit`)}
           />
+          <AppButton title="Delete recipe" variant="danger" onPress={confirmDelete} loading={deleting} />
         </View>
       </Screen>
       {toast ? <Toast message={toast} onDone={hideToast} /> : null}
@@ -91,7 +116,7 @@ export default function RecipeDetailsScreen() {
 
 const styles = StyleSheet.create({
   fill: { flex: 1 },
-  actions: { marginTop: spacing.xl, marginBottom: spacing.xl },
+  actions: { marginTop: spacing.xl, marginBottom: spacing.xl, gap: spacing.md },
   title: { ...typography.title, color: colors.text, marginTop: spacing.md },
   added: { ...typography.caption, color: colors.textMuted, marginTop: spacing.xs },
   card: {

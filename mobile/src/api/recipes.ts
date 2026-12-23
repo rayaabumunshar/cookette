@@ -24,3 +24,8 @@ export async function updateRecipe(id: string, patch: RecipePatch): Promise<Reci
     body: patch,
   });
 }
+
+/** Deletes one of your recipes for good. The server also removes it from everyone's Saved. */
+export async function deleteRecipe(id: string): Promise<void> {
+  await apiRequest<void>(`/recipes/${encodeURIComponent(id)}`, { method: 'DELETE' });
+}

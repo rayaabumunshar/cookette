@@ -1,5 +1,11 @@
 import { apiRequest } from '../client';
-import { createRecipe, getRecipe, listRecipes, updateRecipe } from '../recipes';
+import {
+  createRecipe,
+  deleteRecipe,
+  getRecipe,
+  listRecipes,
+  updateRecipe,
+} from '../recipes';
 import type { RecipeDTO, RecipeInput } from '../types';
 
 jest.mock('../client');
@@ -67,5 +73,21 @@ describe('updateRecipe', () => {
       method: 'PATCH',
       body: { title: 'Tart' },
     });
+  });
+});
+
+describe('deleteRecipe', () => {
+  it('sends DELETE /recipes/:id', async () => {
+    jest.mocked(apiRequest).mockResolvedValue(undefined);
+
+    await expect(deleteRecipe('r1')).resolves.toBeUndefined();
+    expect(apiRequest).toHaveBeenCalledWith('/recipes/r1', { method: 'DELETE' });
+  });
+
+  it('lets API errors through so the screen can show them', async () => {
+    const failure = new Error('boom');
+    jest.mocked(apiRequest).mockRejectedValue(failure);
+
+    await expect(deleteRecipe('r1')).rejects.toBe(failure);
   });
 });
