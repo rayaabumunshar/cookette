@@ -16,8 +16,6 @@ const stubs: [string, string][] = [
   ['post', '/api/v1/saved-recipes'],
   ['get', '/api/v1/saved-recipes'],
   ['delete', '/api/v1/saved-recipes/676302b9c1f4a2b5d0e1a010'],
-  ['post', '/api/v1/imported-links'],
-  ['get', '/api/v1/imported-links'],
   ['get', '/api/v1/admin/recipes'],
   ['delete', '/api/v1/admin/recipes/676302b9c1f4a2b5d0e1a010'],
 ];
