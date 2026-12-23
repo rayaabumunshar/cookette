@@ -4,6 +4,8 @@ import type { ApiErrorBody, ApiSuccess } from './types';
 
 export const NETWORK_ERROR_MESSAGE = "Can't reach Cookette. Check your connection.";
 const UNKNOWN_ERROR_MESSAGE = 'Something went wrong. Please try again.';
+/** How long we wait for the server before giving up and showing the "can't reach" message. */
+export const REQUEST_TIMEOUT_MS = 10_000;
 
 export class ApiError extends Error {
   constructor(
@@ -41,15 +43,22 @@ export async function apiRequest<T>(path: string, options: RequestOptions = {}):
     if (token) headers.Authorization = `Bearer ${token}`;
   }
 
+  // Without a time limit a server that never answers would keep the app on its loading screen forever.
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);
+
   let response: Response;
   try {
     response = await fetch(`${API_BASE_URL}${path}`, {
       method,
       headers,
       body: body !== undefined ? JSON.stringify(body) : undefined,
+      signal: controller.signal,
     });
   } catch {
     throw new ApiError(0, 'NETWORK_ERROR', NETWORK_ERROR_MESSAGE);
+  } finally {
+    clearTimeout(timer);
   }
 
   if (response.status === 204) return undefined as T;
