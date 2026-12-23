@@ -1,18 +1,44 @@
 import { useRouter } from 'expo-router';
-import { useState } from 'react';
-import { FlatList, RefreshControl, StyleSheet, Text, View } from 'react-native';
+import { useEffect, useRef, useState } from 'react';
+import { ActivityIndicator, FlatList, RefreshControl, StyleSheet, Text, View } from 'react-native';
 
-import { AppButton, EmptyState, ErrorBanner, LoadingView, Screen } from '../../src/components';
+import {
+  AppButton,
+  EmptyState,
+  ErrorBanner,
+  LoadingView,
+  Screen,
+  SearchBar,
+} from '../../src/components';
 import { hasMore } from '../../src/features/community/feed';
 import { PostCard } from '../../src/features/community/PostCard';
 import { useCommunityFeed } from '../../src/features/community/useCommunityFeed';
+import { useDebounced } from '../../src/features/community/useDebounced';
 import { loadErrorMessage } from '../../src/features/recipes/loadError';
 import { colors, radius, spacing, typography } from '../../src/theme';
 
 export default function CommunityScreen() {
   const router = useRouter();
-  const { feed, error, loadingMore, reload, loadMore } = useCommunityFeed();
+  const [text, setText] = useState('');
+  const query = useDebounced(text.trim(), 400);
+  const { feed, feedQuery, searching, error, loadingMore, reload, loadMore } =
+    useCommunityFeed(query);
   const [refreshing, setRefreshing] = useState(false);
+
+  // Development only: how long from the last keystroke until the results are on screen (NFR-01).
+  const typedAt = useRef<number | null>(null);
+  const changeText = (next: string) => {
+    typedAt.current = Date.now();
+    setText(next);
+  };
+  useEffect(() => {
+    if (!__DEV__ || !feed || !feedQuery || typedAt.current === null) return;
+    if (feedQuery !== text.trim()) return;
+    console.log(
+      `[search] "${feedQuery}": ${feed.total} matches visible ${Date.now() - typedAt.current} ms after typing`,
+    );
+    typedAt.current = null;
+  }, [feed, feedQuery, text]);
 
   const refresh = async () => {
     setRefreshing(true);
@@ -33,6 +59,13 @@ export default function CommunityScreen() {
           Community
         </Text>
         <Text style={styles.subtitle}>Sweet ideas from other kitchens.</Text>
+        <View style={styles.search}>
+          <SearchBar
+            value={text}
+            onChangeText={changeText}
+            placeholder="Search by name or ingredient"
+          />
+        </View>
       </View>
 
       {!feed ? (
@@ -50,13 +83,32 @@ export default function CommunityScreen() {
               tintColor={colors.primary}
             />
           }
-          ListHeaderComponent={failure}
+          keyboardShouldPersistTaps="handled"
+          ListHeaderComponent={
+            searching ? (
+              <ActivityIndicator
+                color={colors.primary}
+                style={styles.searching}
+                accessibilityLabel="Searching"
+              />
+            ) : (
+              failure
+            )
+          }
           ListEmptyComponent={
-            <EmptyState
-              icon="people"
-              title="Nothing here yet"
-              body="No recipes yet — be the first to publish!"
-            />
+            feedQuery ? (
+              <EmptyState
+                icon="search"
+                title="No matches"
+                body={`No recipes match "${feedQuery}".`}
+              />
+            ) : (
+              <EmptyState
+                icon="people"
+                title="Nothing here yet"
+                body="No recipes yet — be the first to publish!"
+              />
+            )
           }
           ListFooterComponent={
             hasMore(feed) ? (
@@ -101,6 +153,8 @@ const styles = StyleSheet.create({
   },
   title: { ...typography.title, color: colors.surface },
   subtitle: { ...typography.body, color: colors.surface },
+  search: { marginTop: spacing.lg },
+  searching: { marginBottom: spacing.lg },
   waiting: { flex: 1, padding: spacing.lg },
   list: { padding: spacing.lg },
   empty: { flexGrow: 1, justifyContent: 'center', padding: spacing.lg },

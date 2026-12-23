@@ -1,5 +1,5 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
-import { StyleSheet, TextInput, View } from 'react-native';
+import { Pressable, StyleSheet, TextInput, View } from 'react-native';
 
 import { colors, radius, spacing, touch, typography } from '../theme';
 
@@ -23,8 +23,19 @@ export function SearchBar({ value, onChangeText, placeholder = 'Search recipes' 
         returnKeyType="search"
         autoCapitalize="none"
         autoCorrect={false}
+        maxLength={100}
         style={styles.input}
       />
+      {value ? (
+        <Pressable
+          onPress={() => onChangeText('')}
+          hitSlop={12}
+          accessibilityRole="button"
+          accessibilityLabel="Clear search"
+        >
+          <Ionicons name="close-circle" size={22} color={colors.textMuted} />
+        </Pressable>
+      ) : null}
     </View>
   );
 }

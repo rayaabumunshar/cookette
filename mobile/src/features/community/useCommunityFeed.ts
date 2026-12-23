@@ -4,30 +4,37 @@ import { useCallback, useRef, useState } from 'react';
 import { listCommunity } from '../../api/community';
 import { appendPage, joinPages, PAGE_SIZE, type Feed } from './feed';
 
-/** The community feed: loads pages, reloads when you come back to it, and keeps your place. */
-export function useCommunityFeed() {
-  const [feed, setFeed] = useState<Feed | null>(null);
-  const [error, setError] = useState<unknown>(null);
+/**
+ * The community feed for a search text ('' = everything): loads pages, reloads when you come back to
+ * it, and keeps your place.
+ */
+export function useCommunityFeed(query: string) {
+  // Each answer remembers which search it belongs to, so the screen never mislabels old results.
+  const [result, setResult] = useState<{ query: string; feed: Feed } | null>(null);
+  const [failure, setFailure] = useState<{ query: string; error: unknown } | null>(null);
   const [loadingMore, setLoadingMore] = useState(false);
-  const pages = useRef(1);
+  const loaded = useRef({ query, pages: 1 });
   // Only the newest request may change the screen; a slow older answer is ignored.
   const latest = useRef(0);
 
   const reload = useCallback(async () => {
     const request = (latest.current += 1);
+    // A new search starts again from the first page.
+    if (loaded.current.query !== query) loaded.current = { query, pages: 1 };
     try {
-      const numbers = Array.from({ length: pages.current }, (_, index) => index + 1);
-      const results = await Promise.all(numbers.map((page) => listCommunity(page, PAGE_SIZE)));
+      const numbers = Array.from({ length: loaded.current.pages }, (_, index) => index + 1);
+      const pages = await Promise.all(numbers.map((page) => listCommunity(page, PAGE_SIZE, query)));
       if (request !== latest.current) return;
-      setFeed(joinPages(results));
-      setError(null);
-    } catch (e) {
-      if (request === latest.current) setError(e);
+      setResult({ query, feed: joinPages(pages) });
+      setFailure(null);
+    } catch (error) {
+      if (request === latest.current) setFailure({ query, error });
     } finally {
       if (request === latest.current) setLoadingMore(false);
     }
-  }, []);
+  }, [query]);
 
+  // Runs when the screen comes into view, and again whenever the search text changes.
   useFocusEffect(
     useCallback(() => {
       void reload();
@@ -35,21 +42,31 @@ export function useCommunityFeed() {
   );
 
   const loadMore = async () => {
-    if (!feed || loadingMore) return;
+    if (!result || result.query !== query || loadingMore) return;
     const request = (latest.current += 1);
     setLoadingMore(true);
     try {
-      const next = await listCommunity(feed.pages + 1, PAGE_SIZE);
+      const next = await listCommunity(result.feed.pages + 1, PAGE_SIZE, query);
       if (request !== latest.current) return;
-      pages.current = next.page;
-      setFeed(appendPage(feed, next));
-      setError(null);
-    } catch (e) {
-      if (request === latest.current) setError(e);
+      loaded.current = { query, pages: next.page };
+      setResult({ query, feed: appendPage(result.feed, next) });
+      setFailure(null);
+    } catch (error) {
+      if (request === latest.current) setFailure({ query, error });
     } finally {
       if (request === latest.current) setLoadingMore(false);
     }
   };
 
-  return { feed, error, loadingMore, reload, loadMore };
+  const error = failure?.query === query ? failure.error : null;
+  return {
+    feed: result?.feed ?? null,
+    /** The search the feed on screen answers (it lags behind `query` while loading). */
+    feedQuery: result?.query ?? query,
+    searching: result !== null && result.query !== query && error === null,
+    error,
+    loadingMore,
+    reload,
+    loadMore,
+  };
 }
