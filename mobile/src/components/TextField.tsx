@@ -16,6 +16,8 @@ type TextFieldProps = {
   value: string;
   onChangeText: (text: string) => void;
   error?: string;
+  /** Small helper text under the field. Hidden while an error is showing. */
+  hint?: string;
   multiline?: boolean;
   secureTextEntry?: boolean;
   keyboardType?: KeyboardTypeOptions;
@@ -34,6 +36,7 @@ export function TextField({
   value,
   onChangeText,
   error,
+  hint,
   multiline = false,
   secureTextEntry,
   keyboardType,
@@ -75,6 +78,8 @@ export function TextField({
           <Ionicons name="alert-circle" size={16} color={colors.danger} />
           <Text style={styles.error}>{error}</Text>
         </View>
+      ) : hint ? (
+        <Text style={styles.hint}>{hint}</Text>
       ) : null}
     </View>
   );
@@ -95,4 +100,5 @@ const styles = StyleSheet.create({
   multiline: { minHeight: 132, textAlignVertical: 'top' },
   errorRow: { flexDirection: 'row', alignItems: 'flex-start', gap: spacing.xs, marginTop: spacing.sm },
   error: { ...typography.caption, color: colors.danger, flex: 1 },
+  hint: { ...typography.caption, color: colors.textMuted, marginTop: spacing.sm },
 });

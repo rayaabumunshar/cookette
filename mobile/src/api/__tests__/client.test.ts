@@ -1,6 +1,6 @@
 import { getToken } from '../../auth/tokenStorage';
 import { API_BASE_URL } from '../../config';
-import { ApiError, apiRequest, setUnauthorizedHandler } from '../client';
+import { ApiError, REQUEST_TIMEOUT_MS, apiRequest, setUnauthorizedHandler } from '../client';
 
 jest.mock('../../auth/tokenStorage', () => ({ getToken: jest.fn() }));
 
@@ -110,6 +110,26 @@ describe('apiRequest', () => {
     expect(error.status).toBe(0);
     expect(error.code).toBe('NETWORK_ERROR');
     expect(error.message).toBe("Can't reach Cookette. Check your connection.");
+  });
+
+  it('gives up with NETWORK_ERROR when the server never answers', async () => {
+    jest.useFakeTimers();
+    try {
+      // A fetch that only ends when the request is aborted, like a server that never replies.
+      fetchMock.mockImplementation(
+        (_url: string, init: { signal: AbortSignal }) =>
+          new Promise((_resolve, reject) => {
+            init.signal.addEventListener('abort', () => reject(new Error('aborted')));
+          }),
+      );
+      const pending = failure(apiRequest('/auth/me'));
+      await jest.advanceTimersByTimeAsync(REQUEST_TIMEOUT_MS);
+      const error = await pending;
+      expect(error.status).toBe(0);
+      expect(error.code).toBe('NETWORK_ERROR');
+    } finally {
+      jest.useRealTimers();
+    }
   });
 
   it('calls the unauthorized handler on 401 and still throws', async () => {

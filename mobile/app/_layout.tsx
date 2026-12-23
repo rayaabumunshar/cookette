@@ -38,10 +38,19 @@ function RootNavigator() {
   return (
     <View style={styles.fill}>
       <StatusBar style="dark" />
-      <Stack>
+      <Stack
+        screenOptions={{
+          headerStyle: { backgroundColor: colors.background },
+          headerShadowVisible: false,
+          headerTintColor: colors.primaryPressed,
+          headerTitleStyle: { fontFamily: fonts.display, fontSize: 22 },
+          contentStyle: { backgroundColor: colors.background },
+        }}
+      >
         <Stack.Screen name="index" options={{ headerShown: false }} />
         <Stack.Screen name="(auth)" options={{ headerShown: false }} />
         <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
+        <Stack.Screen name="recipes/new" options={{ title: 'New recipe' }} />
       </Stack>
       <ShareIntentGate />
       {/* Covers the screens until we know whether a valid session exists (and the fonts are in),
