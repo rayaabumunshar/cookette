@@ -5,7 +5,16 @@ import { FlatList, Pressable, RefreshControl, StyleSheet, Text, View } from 'rea
 
 import { listRecipes } from '../../src/api/recipes';
 import type { RecipeDTO } from '../../src/api/types';
-import { EmptyState, ErrorBanner, LoadingView, RecipeCard, Screen, badgeTone } from '../../src/components';
+import {
+  EmptyState,
+  ErrorBanner,
+  LoadingView,
+  RecipeCard,
+  Screen,
+  Toast,
+  badgeTone,
+} from '../../src/components';
+import { takeFlash } from '../../src/features/recipes/flash';
 import { recipeMeta, statusLabel } from '../../src/features/recipes/format';
 import { canRetry, loadErrorMessage } from '../../src/features/recipes/loadError';
 import { colors, radius, shadow, spacing, typography } from '../../src/theme';
@@ -15,6 +24,8 @@ export default function MyRecipesScreen() {
   const [recipes, setRecipes] = useState<RecipeDTO[] | null>(null);
   const [error, setError] = useState<unknown>(null);
   const [refreshing, setRefreshing] = useState(false);
+  const [toast, setToast] = useState<string | null>(null);
+  const hideToast = useCallback(() => setToast(null), []);
 
   const load = useCallback(async () => {
     try {
@@ -28,6 +39,7 @@ export default function MyRecipesScreen() {
   // Reload every time the tab comes into view, so a recipe you just saved is already in the list.
   useFocusEffect(
     useCallback(() => {
+      setToast(takeFlash()); // for example "Recipe deleted"
       void load();
     }, [load]),
   );
@@ -96,6 +108,7 @@ export default function MyRecipesScreen() {
           )}
         />
       )}
+      {toast ? <Toast message={toast} onDone={hideToast} /> : null}
     </Screen>
   );
 }

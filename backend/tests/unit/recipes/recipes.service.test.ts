@@ -168,3 +168,55 @@ describe('RecipeService.update', () => {
     expect((await repos.published.findPublishedById(created.id))?.title).toBe('New name');
   });
 });
+
+describe('RecipeService.deleteOwn', () => {
+  const owner = 'a'.repeat(24);
+  const fan = 'b'.repeat(24);
+
+  it('removes the recipe', async () => {
+    const { service } = setup();
+    const created = await service.create(owner, input);
+
+    await service.deleteOwn(owner, created.id);
+
+    await expect(service.getOwn(owner, created.id)).rejects.toMatchObject({ status: 404 });
+    expect(await service.listOwn(owner)).toEqual([]);
+  });
+
+  it("also removes it from other users' Saved, leaving their other saved recipes", async () => {
+    const { repos, service } = setup();
+    const gone = await service.create(owner, input);
+    const kept = await service.create(owner, { ...input, title: 'Kept' });
+    for (const id of [gone.id, kept.id]) {
+      await repos.recipes.markPublished(id, new Date());
+      await repos.saved.save(fan, id);
+    }
+
+    await service.deleteOwn(owner, gone.id);
+
+    expect((await repos.saved.findByUser(fan)).map((s) => s.recipe.id)).toEqual([kept.id]);
+    expect(await repos.published.findPublishedById(gone.id)).toBeNull();
+  });
+
+  it('403 for someone else: the recipe and the saved copies stay', async () => {
+    const { repos, service } = setup();
+    const created = await service.create(owner, input);
+    await repos.recipes.markPublished(created.id, new Date());
+    await repos.saved.save(fan, created.id);
+
+    await expect(service.deleteOwn(fan, created.id)).rejects.toMatchObject({
+      status: 403,
+      code: 'FORBIDDEN',
+    });
+    expect(await service.listOwn(owner)).toHaveLength(1);
+    expect(await repos.saved.findByUser(fan)).toHaveLength(1);
+  });
+
+  it.each([
+    ['an unknown id', 'c'.repeat(24)],
+    ['a malformed id', 'not-an-id'],
+  ])('404 for %s', async (_label, id) => {
+    const { service } = setup();
+    await expect(service.deleteOwn(owner, id)).rejects.toMatchObject({ status: 404 });
+  });
+});
