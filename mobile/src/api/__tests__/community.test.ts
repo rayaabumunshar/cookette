@@ -13,6 +13,16 @@ it('lists a page without sending the token', async () => {
   expect(apiRequest).toHaveBeenCalledWith('/community/recipes?page=2&limit=20', { auth: false });
 });
 
+it('adds the search text, escaped', async () => {
+  jest.mocked(apiRequest).mockResolvedValue({});
+
+  await listCommunity(1, 20, 'mac & cheese');
+  expect(apiRequest).toHaveBeenCalledWith(
+    '/community/recipes?page=1&limit=20&q=mac%20%26%20cheese',
+    { auth: false },
+  );
+});
+
 it('gets one recipe, escaping the id', async () => {
   jest.mocked(apiRequest).mockResolvedValue({});
 
