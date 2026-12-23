@@ -13,10 +13,11 @@ import {
 } from '../../../src/components';
 import { deleteRecipe } from '../../../src/api/recipes';
 import { setFlash, takeFlash } from '../../../src/features/recipes/flash';
-import { formatDate, ingredientCount, statusLabel } from '../../../src/features/recipes/format';
+import { formatDate, statusLabel } from '../../../src/features/recipes/format';
 import { canRetry, loadErrorMessage } from '../../../src/features/recipes/loadError';
+import { RecipeSections } from '../../../src/features/recipes/RecipeSections';
 import { useRecipe } from '../../../src/features/recipes/useRecipe';
-import { colors, radius, shadow, spacing, typography } from '../../../src/theme';
+import { colors, spacing, typography } from '../../../src/theme';
 
 export default function RecipeDetailsScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -83,21 +84,7 @@ export default function RecipeDetailsScreen() {
         </Text>
         {added ? <Text style={styles.added}>Added {added}</Text> : null}
 
-        <View style={styles.card}>
-          <Text style={styles.sectionTitle}>Ingredients</Text>
-          <Text style={styles.count}>{ingredientCount(recipe.ingredients.length)}</Text>
-          {recipe.ingredients.map((ingredient, index) => (
-            <View key={`${index}-${ingredient}`} style={styles.ingredientRow}>
-              <View style={styles.bullet} />
-              <Text style={styles.ingredient}>{ingredient}</Text>
-            </View>
-          ))}
-        </View>
-
-        <View style={styles.card}>
-          <Text style={styles.sectionTitle}>Instructions</Text>
-          <Text style={styles.instructions}>{recipe.instructions}</Text>
-        </View>
+        <RecipeSections ingredients={recipe.ingredients} instructions={recipe.instructions} />
 
         <View style={styles.actions}>
           {deleteError ? <ErrorBanner message={deleteError} /> : null}
@@ -124,29 +111,4 @@ const styles = StyleSheet.create({
   actions: { marginTop: spacing.xl, marginBottom: spacing.xl, gap: spacing.md },
   title: { ...typography.title, color: colors.text, marginTop: spacing.md },
   added: { ...typography.caption, color: colors.textMuted, marginTop: spacing.xs },
-  card: {
-    backgroundColor: colors.surface,
-    borderRadius: radius.lg,
-    borderWidth: 1,
-    borderColor: colors.border,
-    padding: spacing.xl,
-    marginTop: spacing.xl,
-    ...shadow,
-  },
-  sectionTitle: { ...typography.heading, color: colors.primaryPressed },
-  count: {
-    ...typography.caption,
-    color: colors.textMuted,
-    marginTop: spacing.xs,
-    marginBottom: spacing.md,
-  },
-  ingredientRow: {
-    flexDirection: 'row',
-    alignItems: 'flex-start',
-    gap: spacing.md,
-    paddingVertical: spacing.xs + 1,
-  },
-  bullet: { width: 8, height: 8, borderRadius: 4, backgroundColor: colors.coral, marginTop: 8 },
-  ingredient: { ...typography.body, color: colors.text, flex: 1 },
-  instructions: { ...typography.body, color: colors.text, marginTop: spacing.md },
 });

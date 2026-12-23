@@ -7,8 +7,6 @@ const app = buildTestApp(noRepositories);
 // builds the endpoint (built endpoints have their own tests).
 const stubs: [string, string][] = [
   ['patch', '/api/v1/recipes/676302b9c1f4a2b5d0e1a010/publish'],
-  ['get', '/api/v1/community/recipes'],
-  ['get', '/api/v1/community/recipes/676302b9c1f4a2b5d0e1a010'],
   ['post', '/api/v1/saved-recipes'],
   ['get', '/api/v1/saved-recipes'],
   ['delete', '/api/v1/saved-recipes/676302b9c1f4a2b5d0e1a010'],
