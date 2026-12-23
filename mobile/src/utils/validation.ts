@@ -90,10 +90,13 @@ export function validateRecipe(
   const title = input.title.trim();
   if (title.length < 1 || title.length > 100) errors.title = MESSAGES.title;
 
-  const ingredients = input.ingredients.map((item) => item.trim()).filter((item) => item.length > 0);
+  const ingredients = input.ingredients
+    .map((item) => item.trim())
+    .filter((item) => item.length > 0);
   if (ingredients.length === 0) errors.ingredients = MESSAGES.ingredientsEmpty;
   else if (ingredients.length > 50) errors.ingredients = MESSAGES.ingredientsTooMany;
-  else if (ingredients.some((item) => item.length > 200)) errors.ingredients = MESSAGES.ingredientTooLong;
+  else if (ingredients.some((item) => item.length > 200))
+    errors.ingredients = MESSAGES.ingredientTooLong;
 
   const instructions = input.instructions.trim();
   if (instructions.length < 1) errors.instructions = MESSAGES.instructionsEmpty;

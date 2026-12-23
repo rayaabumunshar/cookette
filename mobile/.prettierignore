@@ -1,0 +1,11 @@
+# Source code only is formatted; generated folders and tool-managed files are left alone.
+node_modules
+.expo
+dist
+android
+ios
+package-lock.json
+app.json
+tsconfig.json
+# Byte-identical copy of backend/src/contracts/api-types.ts (checked by scripts/check-contracts.mjs).
+src/api/types.ts

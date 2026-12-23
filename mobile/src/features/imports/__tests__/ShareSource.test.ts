@@ -62,7 +62,10 @@ describe('ExpoShareIntentAdapter', () => {
 
   it('passes the title through', () => {
     const shared = intent({ text: TIKTOK, meta: { title: 'Lentil soup' } });
-    expect(new ExpoShareIntentAdapter(shared).getLink()).toEqual({ url: TIKTOK, title: 'Lentil soup' });
+    expect(new ExpoShareIntentAdapter(shared).getLink()).toEqual({
+      url: TIKTOK,
+      title: 'Lentil soup',
+    });
   });
 
   it('returns null for a shared file', () => {

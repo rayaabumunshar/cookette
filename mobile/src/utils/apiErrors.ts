@@ -22,7 +22,10 @@ export function describeApiError<K extends string>(
 
   const result: FieldErrors<K> = {};
 
-  if (error.code === 'EMAIL_ALREADY_REGISTERED' && (fields as readonly string[]).includes('email')) {
+  if (
+    error.code === 'EMAIL_ALREADY_REGISTERED' &&
+    (fields as readonly string[]).includes('email')
+  ) {
     (result as Record<string, string>).email = MESSAGES.emailTaken;
   }
 

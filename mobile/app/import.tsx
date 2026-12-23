@@ -65,7 +65,11 @@ export default function ImportScreen() {
             {link.title ? <Text style={styles.title}>{link.title}</Text> : null}
             <Text style={styles.url}>{link.url}</Text>
           </View>
-          <AppButton title="Save to Cookette" onPress={() => void save(link.url)} loading={saving} />
+          <AppButton
+            title="Save to Cookette"
+            onPress={() => void save(link.url)}
+            loading={saving}
+          />
         </>
       ) : (
         <ErrorBanner message="We couldn't find a link in what you shared." />

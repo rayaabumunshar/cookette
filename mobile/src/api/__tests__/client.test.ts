@@ -152,7 +152,9 @@ describe('apiRequest', () => {
       reply(401, { error: { code: 'INVALID_CREDENTIALS', message: 'Wrong email or password.' } }),
     );
 
-    const error = await failure(apiRequest('/auth/login', { method: 'POST', body: {}, auth: false }));
+    const error = await failure(
+      apiRequest('/auth/login', { method: 'POST', body: {}, auth: false }),
+    );
 
     expect(handler).not.toHaveBeenCalled();
     expect(error.code).toBe('INVALID_CREDENTIALS');

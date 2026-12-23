@@ -77,7 +77,12 @@ export async function apiRequest<T>(path: string, options: RequestOptions = {}):
 
     const error = (payload as Partial<ApiErrorBody> | null)?.error;
     if (error && typeof error.code === 'string') {
-      throw new ApiError(response.status, error.code, error.message ?? UNKNOWN_ERROR_MESSAGE, error.details);
+      throw new ApiError(
+        response.status,
+        error.code,
+        error.message ?? UNKNOWN_ERROR_MESSAGE,
+        error.details,
+      );
     }
     throw new ApiError(response.status, 'UNKNOWN_ERROR', UNKNOWN_ERROR_MESSAGE);
   }

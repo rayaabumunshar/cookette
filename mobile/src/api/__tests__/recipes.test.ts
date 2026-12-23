@@ -1,11 +1,5 @@
 import { apiRequest } from '../client';
-import {
-  createRecipe,
-  deleteRecipe,
-  getRecipe,
-  listRecipes,
-  updateRecipe,
-} from '../recipes';
+import { createRecipe, deleteRecipe, getRecipe, listRecipes, updateRecipe } from '../recipes';
 import type { RecipeDTO, RecipeInput } from '../types';
 
 jest.mock('../client');

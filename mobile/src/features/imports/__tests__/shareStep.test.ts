@@ -25,7 +25,9 @@ describe('shareStep', () => {
   });
 
   it('keeps the share while signed out', () => {
-    expect(shareStep({ ...shared, status: 'signedOut', segments: ['(auth)', 'login'] })).toBe('wait');
+    expect(shareStep({ ...shared, status: 'signedOut', segments: ['(auth)', 'login'] })).toBe(
+      'wait',
+    );
   });
 
   it.each([[[]], [['index']], [['(auth)', 'login']], [['(auth)', 'register']]])(
@@ -46,7 +48,12 @@ describe('shareStep', () => {
 
   it('keeps the share when the session expires on the import screen', () => {
     expect(
-      shareStep({ ...shared, status: 'signedOut', segments: ['(auth)', 'login'], wasOnImport: true }),
+      shareStep({
+        ...shared,
+        status: 'signedOut',
+        segments: ['(auth)', 'login'],
+        wasOnImport: true,
+      }),
     ).toBe('wait');
   });
 });

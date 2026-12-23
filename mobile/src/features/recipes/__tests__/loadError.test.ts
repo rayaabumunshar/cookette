@@ -3,9 +3,9 @@ import { canRetry, loadErrorMessage } from '../loadError';
 
 describe('loadErrorMessage', () => {
   it('uses the API error message', () => {
-    expect(loadErrorMessage(new ApiError(403, 'FORBIDDEN', 'This recipe belongs to someone else.'))).toBe(
-      'This recipe belongs to someone else.',
-    );
+    expect(
+      loadErrorMessage(new ApiError(403, 'FORBIDDEN', 'This recipe belongs to someone else.')),
+    ).toBe('This recipe belongs to someone else.');
   });
   it('falls back for anything else', () => {
     expect(loadErrorMessage(new Error('boom'))).toBe('Something went wrong. Please try again.');
