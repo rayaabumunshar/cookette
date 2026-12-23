@@ -3,13 +3,9 @@ import { buildTestApp, noRepositories } from '../helpers/test-app';
 
 const app = buildTestApp(noRepositories);
 
-// Every endpoint of guide section 3.6 except /health. Owning tickets replace the 501s one by one.
+// Endpoints of guide section 3.6 that are still stubs. The owning ticket removes its line here when it
+// builds the endpoint (built endpoints have their own tests).
 const stubs: [string, string][] = [
-  ['post', '/api/v1/recipes'],
-  ['get', '/api/v1/recipes'],
-  ['get', '/api/v1/recipes/676302b9c1f4a2b5d0e1a010'],
-  ['patch', '/api/v1/recipes/676302b9c1f4a2b5d0e1a010'],
-  ['delete', '/api/v1/recipes/676302b9c1f4a2b5d0e1a010'],
   ['patch', '/api/v1/recipes/676302b9c1f4a2b5d0e1a010/publish'],
   ['get', '/api/v1/community/recipes'],
   ['get', '/api/v1/community/recipes/676302b9c1f4a2b5d0e1a010'],

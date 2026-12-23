@@ -58,7 +58,12 @@ export default function AccountScreen() {
 }
 
 const styles = StyleSheet.create({
-  title: { ...typography.title, color: colors.text, marginTop: spacing.md, marginBottom: spacing.xl },
+  title: {
+    ...typography.title,
+    color: colors.text,
+    marginTop: spacing.md,
+    marginBottom: spacing.xl,
+  },
   card: {
     alignItems: 'center',
     backgroundColor: colors.surface,
@@ -83,7 +88,17 @@ const styles = StyleSheet.create({
   },
   avatarLetter: { ...typography.title, color: colors.primaryPressed },
   name: { ...typography.heading, color: colors.text, textAlign: 'center' },
-  email: { ...typography.body, color: colors.textMuted, marginTop: spacing.xs, textAlign: 'center' },
+  email: {
+    ...typography.body,
+    color: colors.textMuted,
+    marginTop: spacing.xs,
+    textAlign: 'center',
+  },
   badge: { marginTop: spacing.lg },
-  version: { ...typography.caption, color: colors.textMuted, textAlign: 'center', marginTop: spacing.xl },
+  version: {
+    ...typography.caption,
+    color: colors.textMuted,
+    textAlign: 'center',
+    marginTop: spacing.xl,
+  },
 });

@@ -6,11 +6,7 @@ import type { RecipeInput } from '../../api/types';
 import { AppButton, ErrorBanner, TextField } from '../../components';
 import { colors, radius, spacing, typography } from '../../theme';
 import { describeApiError } from '../../utils/apiErrors';
-import {
-  parseIngredients,
-  validateRecipe,
-  type FieldErrors,
-} from '../../utils/validation';
+import { parseIngredients, validateRecipe, type FieldErrors } from '../../utils/validation';
 
 type RecipeField = 'title' | 'ingredients' | 'instructions';
 
@@ -34,14 +30,17 @@ export function RecipeForm({
   onSubmit,
 }: RecipeFormProps) {
   const [title, setTitle] = useState(initialValues?.title ?? '');
-  const [ingredientsText, setIngredientsText] = useState(initialValues?.ingredients.join('\n') ?? '');
+  const [ingredientsText, setIngredientsText] = useState(
+    initialValues?.ingredients.join('\n') ?? '',
+  );
   const [instructions, setInstructions] = useState(initialValues?.instructions ?? '');
   const [errors, setErrors] = useState<FieldErrors<RecipeField>>({});
   const [banner, setBanner] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
 
   // Typing in a field clears that field's error.
-  const clear = (field: RecipeField) => setErrors((current) => ({ ...current, [field]: undefined }));
+  const clear = (field: RecipeField) =>
+    setErrors((current) => ({ ...current, [field]: undefined }));
 
   const count = parseIngredients(ingredientsText).length;
   const ingredientsHint =

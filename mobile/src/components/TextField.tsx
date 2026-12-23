@@ -98,7 +98,12 @@ const styles = StyleSheet.create({
     color: colors.text,
   },
   multiline: { minHeight: 132, textAlignVertical: 'top' },
-  errorRow: { flexDirection: 'row', alignItems: 'flex-start', gap: spacing.xs, marginTop: spacing.sm },
+  errorRow: {
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+    gap: spacing.xs,
+    marginTop: spacing.sm,
+  },
   error: { ...typography.caption, color: colors.danger, flex: 1 },
   hint: { ...typography.caption, color: colors.textMuted, marginTop: spacing.sm },
 });

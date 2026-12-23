@@ -106,7 +106,12 @@ export default function RecipeDetailsScreen() {
             variant="secondary"
             onPress={() => router.push(`/recipes/${recipe.id}/edit`)}
           />
-          <AppButton title="Delete recipe" variant="danger" onPress={confirmDelete} loading={deleting} />
+          <AppButton
+            title="Delete recipe"
+            variant="danger"
+            onPress={confirmDelete}
+            loading={deleting}
+          />
         </View>
       </Screen>
       {toast ? <Toast message={toast} onDone={hideToast} /> : null}
@@ -129,8 +134,18 @@ const styles = StyleSheet.create({
     ...shadow,
   },
   sectionTitle: { ...typography.heading, color: colors.primaryPressed },
-  count: { ...typography.caption, color: colors.textMuted, marginTop: spacing.xs, marginBottom: spacing.md },
-  ingredientRow: { flexDirection: 'row', alignItems: 'flex-start', gap: spacing.md, paddingVertical: spacing.xs + 1 },
+  count: {
+    ...typography.caption,
+    color: colors.textMuted,
+    marginTop: spacing.xs,
+    marginBottom: spacing.md,
+  },
+  ingredientRow: {
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+    gap: spacing.md,
+    paddingVertical: spacing.xs + 1,
+  },
   bullet: { width: 8, height: 8, borderRadius: 4, backgroundColor: colors.coral, marginTop: 8 },
   ingredient: { ...typography.body, color: colors.text, flex: 1 },
   instructions: { ...typography.body, color: colors.text, marginTop: spacing.md },

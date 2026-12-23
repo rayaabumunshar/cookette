@@ -157,7 +157,12 @@ export default function LinksScreen() {
 
 const styles = StyleSheet.create({
   list: { padding: spacing.lg },
-  title: { ...typography.title, color: colors.text, marginTop: spacing.md, marginBottom: spacing.xl },
+  title: {
+    ...typography.title,
+    color: colors.text,
+    marginTop: spacing.md,
+    marginBottom: spacing.xl,
+  },
   save: { marginBottom: spacing.xl },
   row: {
     backgroundColor: colors.surface,

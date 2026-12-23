@@ -72,7 +72,10 @@ export default function MyRecipesScreen() {
       {recipes === null && !failed ? (
         <LoadingView label="Loading your recipes…" />
       ) : recipes === null ? (
-        <ErrorBanner message={loadErrorMessage(error)} onRetry={canRetry(error) ? () => void load() : undefined} />
+        <ErrorBanner
+          message={loadErrorMessage(error)}
+          onRetry={canRetry(error) ? () => void load() : undefined}
+        />
       ) : (
         <FlatList
           data={recipes}
@@ -87,7 +90,9 @@ export default function MyRecipesScreen() {
             />
           }
           ListHeaderComponent={
-            failed ? <ErrorBanner message={loadErrorMessage(error)} onRetry={() => void load()} /> : undefined
+            failed ? (
+              <ErrorBanner message={loadErrorMessage(error)} onRetry={() => void load()} />
+            ) : undefined
           }
           ListEmptyComponent={
             <EmptyState

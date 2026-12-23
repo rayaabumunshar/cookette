@@ -16,7 +16,10 @@ describe('describeApiError', () => {
   it('maps server validation details to their fields', () => {
     const error = new ApiError(400, 'VALIDATION_ERROR', 'Invalid input', [
       { path: 'email', message: 'Enter a valid email address.' },
-      { path: 'password', message: 'Password must be 8–72 characters and include a letter and a number.' },
+      {
+        path: 'password',
+        message: 'Password must be 8–72 characters and include a letter and a number.',
+      },
     ]);
 
     const described = describeApiError(error, FIELDS);

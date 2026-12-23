@@ -66,7 +66,12 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  raised: { ...shadow, shadowOpacity: 0.22, shadowRadius: 10, shadowOffset: { width: 0, height: 4 } },
+  raised: {
+    ...shadow,
+    shadowOpacity: 0.22,
+    shadowRadius: 10,
+    shadowOffset: { width: 0, height: 4 },
+  },
   pressed: { transform: [{ scale: 0.985 }] },
   label: { ...typography.body, fontWeight: '600', letterSpacing: 0.2 },
   disabled: { opacity: 0.5 },
