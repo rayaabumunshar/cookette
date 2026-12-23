@@ -58,3 +58,66 @@ describe('RecipeService.create', () => {
     expect(stored?.ingredients).toEqual(input.ingredients);
   });
 });
+
+describe('RecipeService.listOwn', () => {
+  it("returns only the caller's recipes, newest first", async () => {
+    const { service } = setup();
+    const mine = 'a'.repeat(24);
+    const theirs = 'b'.repeat(24);
+
+    const first = await service.create(mine, { ...input, title: 'First' });
+    const second = await service.create(mine, { ...input, title: 'Second' });
+    await service.create(theirs, { ...input, title: 'Not mine' });
+
+    const list = await service.listOwn(mine);
+    expect(list.map((r) => r.id).sort()).toEqual([first.id, second.id].sort());
+    expect(list.every((r) => r.ownerId === mine)).toBe(true);
+  });
+
+  it('is an empty list when the caller has no recipes', async () => {
+    const { service } = setup();
+    expect(await service.listOwn('a'.repeat(24))).toEqual([]);
+  });
+
+  it('includes PUBLISHED recipes too', async () => {
+    const { repos, service } = setup();
+    const mine = 'a'.repeat(24);
+    const created = await service.create(mine, input);
+    await repos.recipes.markPublished(created.id, new Date());
+
+    const list = await service.listOwn(mine);
+    expect(list).toHaveLength(1);
+    expect(list[0].status).toBe('PUBLISHED');
+  });
+});
+
+describe('RecipeService.getOwn', () => {
+  it("returns the caller's recipe with all of its details", async () => {
+    const { service } = setup();
+    const mine = 'a'.repeat(24);
+    const created = await service.create(mine, input);
+
+    expect(await service.getOwn(mine, created.id)).toEqual(created);
+  });
+
+  it('403 FORBIDDEN when the recipe belongs to someone else', async () => {
+    const { service } = setup();
+    const created = await service.create('a'.repeat(24), input);
+
+    await expect(service.getOwn('b'.repeat(24), created.id)).rejects.toMatchObject({
+      status: 403,
+      code: 'FORBIDDEN',
+    });
+  });
+
+  it.each([
+    ['an unknown id', 'c'.repeat(24)],
+    ['a malformed id', 'not-an-id'],
+  ])('404 NOT_FOUND for %s', async (_label, id) => {
+    const { service } = setup();
+    await expect(service.getOwn('a'.repeat(24), id)).rejects.toMatchObject({
+      status: 404,
+      code: 'NOT_FOUND',
+    });
+  });
+});

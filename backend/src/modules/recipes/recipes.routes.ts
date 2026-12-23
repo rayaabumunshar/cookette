@@ -1,5 +1,5 @@
 import { Router } from 'express';
-import { created } from '../../http/respond';
+import { created, ok } from '../../http/respond';
 import { notImplemented } from '../../http/not-implemented';
 import { validate } from '../../http/validate';
 import { requireAuth } from '../../middleware/auth';
@@ -15,9 +15,16 @@ export function recipesRoutes(service: RecipeService): Router {
     created(res, await service.create(req.auth!.userId, req.body as RecipeInputParsed));
   });
 
-  // The rest arrive with COOK-21 to COOK-24.
-  router.get('/', notImplemented);
-  router.get('/:id', notImplemented);
+  router.get('/', requireAuth, async (req, res) => {
+    ok(res, { items: await service.listOwn(req.auth!.userId) });
+  });
+
+  // The id is not validated up front: a malformed id is simply a recipe that does not exist (404).
+  router.get('/:id', requireAuth, async (req, res) => {
+    ok(res, await service.getOwn(req.auth!.userId, String(req.params.id)));
+  });
+
+  // The rest arrive with COOK-22 to COOK-24.
   router.patch('/:id', notImplemented);
   router.delete('/:id', notImplemented);
   router.patch('/:id/publish', notImplemented);
