@@ -9,3 +9,4 @@ export { RecipeCard } from './RecipeCard';
 export { Screen } from './Screen';
 export { SearchBar } from './SearchBar';
 export { TextField } from './TextField';
+export { Toast } from './Toast';

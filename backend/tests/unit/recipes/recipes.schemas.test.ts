@@ -1,4 +1,4 @@
-import { recipeInputSchema } from '../../../src/modules/recipes/recipes.schemas';
+import { recipeInputSchema, recipePatchSchema } from '../../../src/modules/recipes/recipes.schemas';
 
 const valid = {
   title: 'Pink lemonade cupcakes',
@@ -80,5 +80,27 @@ describe('recipeInputSchema', () => {
     ['publishedAt', null],
   ])('rejects the extra key %s', (key, value) => {
     expect(recipeInputSchema.safeParse({ ...valid, [key]: value }).success).toBe(false);
+  });
+});
+
+describe('recipePatchSchema', () => {
+  it('accepts any one field and trims it', () => {
+    expect(recipePatchSchema.parse({ title: '  Tart ' })).toEqual({ title: 'Tart' });
+    expect(recipePatchSchema.parse({ ingredients: [' egg '] })).toEqual({ ingredients: ['egg'] });
+    expect(recipePatchSchema.parse({ instructions: ' Bake. ' })).toEqual({
+      instructions: 'Bake.',
+    });
+  });
+
+  it.each([
+    ['nothing at all', {}],
+    ['a blank title', { title: '  ' }],
+    ['an empty ingredient list', { ingredients: [] }],
+    ['blank instructions', { instructions: '' }],
+    ['status', { title: 'x', status: 'PUBLISHED' }],
+    ['ownerId', { title: 'x', ownerId: 'a'.repeat(24) }],
+    ['publishedAt', { publishedAt: '2026-01-01T00:00:00.000Z' }],
+  ])('rejects %s', (_label, body) => {
+    expect(recipePatchSchema.safeParse(body).success).toBe(false);
   });
 });

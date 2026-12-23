@@ -1,5 +1,5 @@
 import { apiRequest } from './client';
-import type { ListResult, RecipeDTO, RecipeInput } from './types';
+import type { ListResult, RecipeDTO, RecipeInput, RecipePatch } from './types';
 
 /** Creates a personal recipe. The server makes it PRIVATE and owned by the signed-in user. */
 export async function createRecipe(input: RecipeInput): Promise<RecipeDTO> {
@@ -15,4 +15,12 @@ export async function listRecipes(): Promise<RecipeDTO[]> {
 /** One of the signed-in user's recipes. Rejects with 404 (unknown id) or 403 (someone else's). */
 export async function getRecipe(id: string): Promise<RecipeDTO> {
   return apiRequest<RecipeDTO>(`/recipes/${encodeURIComponent(id)}`);
+}
+
+/** Changes the text of one of your recipes and returns the new version. */
+export async function updateRecipe(id: string, patch: RecipePatch): Promise<RecipeDTO> {
+  return apiRequest<RecipeDTO>(`/recipes/${encodeURIComponent(id)}`, {
+    method: 'PATCH',
+    body: patch,
+  });
 }
