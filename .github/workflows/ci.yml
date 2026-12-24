@@ -98,3 +98,34 @@ jobs:
           cp .env.example .env
           docker compose up --build --detach --wait --wait-timeout 180 || { docker compose logs backend; exit 1; }
           curl --fail --silent --show-error --output /dev/null http://localhost:4000/api/docs/
+
+  # Only a push to main that passed every check above reaches Render (auto-deploy is off there).
+  deploy:
+    needs: [contracts, backend, mobile, docker]
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      RENDER_DEPLOY_HOOK_URL: ${{ secrets.RENDER_DEPLOY_HOOK_URL }}
+      PRODUCTION_URL: ${{ vars.PRODUCTION_URL }}
+    steps:
+      - name: Ask Render to deploy this commit
+        run: |
+          if [ -z "$RENDER_DEPLOY_HOOK_URL" ] || [ -z "$PRODUCTION_URL" ]; then
+            echo "::error::Set the secret RENDER_DEPLOY_HOOK_URL and the variable PRODUCTION_URL."
+            exit 1
+          fi
+          curl --fail --silent --show-error --output /dev/null -X POST "$RENDER_DEPLOY_HOOK_URL&ref=$GITHUB_SHA"
+      # Render serves the old release until the new one is healthy, so a plain 200 proves nothing.
+      - name: Wait until this commit is live and healthy
+        run: |
+          for attempt in $(seq 40); do
+            if curl --fail --silent --max-time 10 --dump-header headers --output /dev/null "${PRODUCTION_URL%/}/api/v1/health" \
+              && grep --quiet --ignore-case "^x-commit: $GITHUB_SHA" headers; then
+              echo "Live: $GITHUB_SHA"
+              exit 0
+            fi
+            sleep 15
+          done
+          echo "::error::This commit did not become healthy in time. Check the deploy logs in Render."
+          exit 1
