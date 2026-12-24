@@ -6,7 +6,6 @@ const app = buildTestApp(noRepositories);
 // Endpoints of guide section 3.6 that are still stubs. The owning ticket removes its line here when it
 // builds the endpoint (built endpoints have their own tests).
 const stubs: [string, string][] = [
-  ['post', '/api/v1/saved-recipes'],
   ['get', '/api/v1/saved-recipes'],
   ['delete', '/api/v1/saved-recipes/676302b9c1f4a2b5d0e1a010'],
   ['get', '/api/v1/admin/recipes'],

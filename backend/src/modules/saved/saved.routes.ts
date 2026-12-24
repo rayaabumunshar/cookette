@@ -1,10 +1,20 @@
 import { Router } from 'express';
 import { notImplemented } from '../../http/not-implemented';
+import { created } from '../../http/respond';
+import { validate } from '../../http/validate';
+import { requireAuth } from '../../middleware/auth';
+import { saveRecipeSchema, type SaveRecipeInput } from './saved.schemas';
 import type { SavedService } from './saved.service';
 
-export function savedRoutes(_service: SavedService): Router {
+export function savedRoutes(service: SavedService): Router {
   const router = Router();
-  router.post('/', notImplemented);
+
+  // requireAuth guarantees req.auth is set; the collection's owner always comes from the token.
+  router.post('/', requireAuth, validate({ body: saveRecipeSchema }), async (req, res) => {
+    const { recipeId } = req.body as SaveRecipeInput;
+    created(res, await service.save(req.auth!.userId, recipeId));
+  });
+
   router.get('/', notImplemented);
   router.delete('/:recipeId', notImplemented);
   return router;
