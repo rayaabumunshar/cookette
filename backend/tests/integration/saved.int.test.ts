@@ -3,8 +3,8 @@ import request from 'supertest';
 import { buildTestApp, registerAndLogin, seedAdmin } from '../helpers/test-app';
 import { clearTestDb, startTestDb, stopTestDb } from '../helpers/test-db';
 
-// COOK-25 / US-09 and COOK-30 / US-14 through the real app and a real MongoDB, so the unique index { userId, recipeId }
-// (not application code) is what rejects duplicates.
+// COOK-25 / US-09, COOK-30 / US-14 and COOK-31 / US-15 through the real app and a real MongoDB, so the
+// unique index { userId, recipeId } (not application code) is what rejects duplicates.
 const SAVED = '/api/v1/saved-recipes';
 const RECIPES = '/api/v1/recipes';
 
@@ -185,5 +185,70 @@ describe('GET /api/v1/saved-recipes', () => {
 
   it('401 without a token', async () => {
     await request(app).get(SAVED).expect(401);
+  });
+});
+
+describe('DELETE /api/v1/saved-recipes/:recipeId', () => {
+  const remove = (token: string, recipeId: string) =>
+    request(app).delete(`${SAVED}/${recipeId}`).set(bearer(token));
+  const savedIds = async (token: string) => {
+    const res = await request(app).get(SAVED).set(bearer(token)).expect(200);
+    return res.body.data.items.map((s: { recipe: { id: string } }) => s.recipe.id);
+  };
+
+  it('204: leaves the collection, and the public recipe is unchanged (AC-01)', async () => {
+    const { maya, lina, recipeId } = await setup();
+    const kept = await createRecipe(maya.token, true, 'Orange cake');
+    const url = `/api/v1/community/recipes/${recipeId}`;
+    const original = (await request(app).get(url).expect(200)).body.data;
+    await save(lina.token, { recipeId }).expect(201);
+    await save(lina.token, { recipeId: kept }).expect(201);
+
+    const res = await remove(lina.token, recipeId);
+
+    expect(res.status).toBe(204);
+    expect(res.text).toBe('');
+    expect(await savedIds(lina.token)).toEqual([kept]);
+    expect((await request(app).get(url).expect(200)).body.data).toEqual(original);
+  });
+
+  it('404 the second time, and the recipe can be saved again', async () => {
+    const { lina, recipeId } = await setup();
+    await save(lina.token, { recipeId }).expect(201);
+    await remove(lina.token, recipeId).expect(204);
+
+    const res = await remove(lina.token, recipeId);
+    expect(res.status).toBe(404);
+    expect(res.body.error.code).toBe('NOT_FOUND');
+
+    await save(lina.token, { recipeId }).expect(201);
+    expect(await savedIds(lina.token)).toEqual([recipeId]);
+  });
+
+  it('404 for a recipe only someone else saved, and their row remains (AC-02)', async () => {
+    const { maya, lina, recipeId } = await setup();
+    const omar = await registerAndLogin(app, { displayName: 'Omar' });
+    await save(lina.token, { recipeId }).expect(201);
+
+    // Not even the recipe's owner can take it out of Lina's collection.
+    for (const { token } of [omar, maya]) await remove(token, recipeId).expect(404);
+
+    expect(await savedIds(lina.token)).toEqual([recipeId]);
+  });
+
+  it.each(['f'.repeat(24), 'not-an-id'])('404 for the unknown id %s', async (id) => {
+    const { lina, recipeId } = await setup();
+    await save(lina.token, { recipeId }).expect(201);
+
+    await remove(lina.token, id).expect(404);
+    expect(await countSaved()).toBe(1);
+  });
+
+  it('401 without a token', async () => {
+    const { lina, recipeId } = await setup();
+    await save(lina.token, { recipeId }).expect(201);
+
+    await request(app).delete(`${SAVED}/${recipeId}`).expect(401);
+    expect(await countSaved()).toBe(1);
   });
 });

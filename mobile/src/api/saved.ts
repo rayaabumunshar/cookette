@@ -15,3 +15,8 @@ export async function listSaved(): Promise<SavedRecipeDTO[]> {
   const { items } = await apiRequest<ListResult<SavedRecipeDTO>>('/saved-recipes');
   return items;
 }
+
+/** Takes a recipe out of the user's Saved collection. Rejects with 404 when it is not there. */
+export async function removeSaved(recipeId: string): Promise<void> {
+  await apiRequest<void>(`/saved-recipes/${encodeURIComponent(recipeId)}`, { method: 'DELETE' });
+}

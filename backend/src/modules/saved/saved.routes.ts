@@ -1,6 +1,5 @@
 import { Router } from 'express';
-import { notImplemented } from '../../http/not-implemented';
-import { created, ok } from '../../http/respond';
+import { created, noContent, ok } from '../../http/respond';
 import { validate } from '../../http/validate';
 import { requireAuth } from '../../middleware/auth';
 import { saveRecipeSchema, type SaveRecipeInput } from './saved.schemas';
@@ -19,6 +18,11 @@ export function savedRoutes(service: SavedService): Router {
     ok(res, await service.list(req.auth!.userId));
   });
 
-  router.delete('/:recipeId', notImplemented);
+  // As for recipes, a malformed id is simply not in the collection (404).
+  router.delete('/:recipeId', requireAuth, async (req, res) => {
+    await service.remove(req.auth!.userId, String(req.params.recipeId));
+    noContent(res);
+  });
+
   return router;
 }

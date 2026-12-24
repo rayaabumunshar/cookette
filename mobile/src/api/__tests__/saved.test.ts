@@ -1,5 +1,5 @@
 import { apiRequest } from '../client';
-import { listSaved, saveRecipe } from '../saved';
+import { listSaved, removeSaved, saveRecipe } from '../saved';
 
 jest.mock('../client', () => ({ apiRequest: jest.fn() }));
 
@@ -21,5 +21,12 @@ describe('saved api', () => {
 
     await expect(listSaved()).resolves.toEqual([saved]);
     expect(apiRequest).toHaveBeenCalledWith('/saved-recipes');
+  });
+
+  it('deletes by recipe id', async () => {
+    (apiRequest as jest.Mock).mockResolvedValue(undefined);
+
+    await expect(removeSaved('r/1')).resolves.toBeUndefined();
+    expect(apiRequest).toHaveBeenCalledWith('/saved-recipes/r%2F1', { method: 'DELETE' });
   });
 });

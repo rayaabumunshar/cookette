@@ -41,4 +41,11 @@ export class SavedService {
     const saved = await this.saved.findByUser(userId);
     return { items: saved.map(toSavedRecipeDTO) };
   }
+
+  /** Takes a recipe out of the user's own collection. The recipe itself stays in the community. */
+  async remove(userId: string, recipeId: string): Promise<void> {
+    if (!(await this.saved.remove(userId, recipeId))) {
+      throw AppError.notFound('This recipe is not in your Saved collection.');
+    }
+  }
 }

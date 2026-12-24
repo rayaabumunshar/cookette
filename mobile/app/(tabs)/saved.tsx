@@ -1,18 +1,20 @@
 import { useFocusEffect, useRouter } from 'expo-router';
 import { useCallback, useState } from 'react';
-import { FlatList, RefreshControl, StyleSheet, Text } from 'react-native';
+import { Alert, FlatList, RefreshControl, StyleSheet, Text } from 'react-native';
 
 import { listSaved } from '../../src/api/saved';
 import type { SavedRecipeDTO } from '../../src/api/types';
-import { EmptyState, ErrorBanner, LoadingView, RecipeCard, Screen } from '../../src/components';
+import { EmptyState, ErrorBanner, LoadingView, Screen } from '../../src/components';
 import { canRetry, loadErrorMessage } from '../../src/features/recipes/loadError';
-import { savedMeta } from '../../src/features/saved/format';
+import { SavedRecipeRow } from '../../src/features/saved/SavedRecipeRow';
+import { tryRemove, withoutSaved, withSaved } from '../../src/features/saved/saveStatus';
 import { colors, spacing, typography } from '../../src/theme';
 
 export default function SavedScreen() {
   const router = useRouter();
   const [saved, setSaved] = useState<SavedRecipeDTO[] | null>(null);
   const [error, setError] = useState<unknown>(null);
+  const [removeError, setRemoveError] = useState<string | null>(null);
   const [refreshing, setRefreshing] = useState(false);
 
   const load = useCallback(async () => {
@@ -35,6 +37,23 @@ export default function SavedScreen() {
     setRefreshing(true);
     await load();
     setRefreshing(false);
+  };
+
+  // The recipe leaves the list at once and comes back if the server could not remove it.
+  const remove = async (item: SavedRecipeDTO) => {
+    setRemoveError(null);
+    setSaved((list) => list && withoutSaved(list, item));
+    const message = await tryRemove(item.recipe.id);
+    // Applied again on success, in case a reload that started earlier brought the recipe back.
+    setSaved((list) => list && (message === null ? withoutSaved : withSaved)(list, item));
+    setRemoveError(message);
+  };
+
+  const confirmRemove = (item: SavedRecipeDTO) => {
+    Alert.alert('Remove from Saved?', `"${item.recipe.title}" will stay in the community.`, [
+      { text: 'Keep it', style: 'cancel' },
+      { text: 'Remove', style: 'destructive', onPress: () => void remove(item) },
+    ]);
   };
 
   const failure =
@@ -66,7 +85,12 @@ export default function SavedScreen() {
               tintColor={colors.primary}
             />
           }
-          ListHeaderComponent={failure}
+          ListHeaderComponent={
+            <>
+              {failure}
+              {removeError ? <ErrorBanner message={removeError} /> : null}
+            </>
+          }
           ListEmptyComponent={
             <EmptyState
               icon="bookmark"
@@ -77,11 +101,10 @@ export default function SavedScreen() {
             />
           }
           renderItem={({ item }) => (
-            <RecipeCard
-              title={item.recipe.title}
-              subtitle={`by ${item.recipe.ownerName}`}
-              meta={savedMeta(item)}
-              onPress={() => router.push(`/community/${item.recipe.id}`)}
+            <SavedRecipeRow
+              saved={item}
+              onOpen={() => router.push(`/community/${item.recipe.id}`)}
+              onRemove={() => confirmRemove(item)}
             />
           )}
         />
