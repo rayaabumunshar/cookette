@@ -109,3 +109,36 @@ describe('SavedService.list', () => {
     expect(await service.list(lina.id)).toEqual({ items: [] });
   });
 });
+
+describe('SavedService.remove', () => {
+  it("removes only this user's saved row and keeps the recipe", async () => {
+    const { repos, service, maya, lina, recipe } = await setup();
+    const other = await createPublished(repos, maya.id, new Date('2026-12-21T10:00:00Z'));
+    const omar = await createUser(repos, 'Omar');
+    await service.save(lina.id, recipe.id);
+    await service.save(lina.id, other.id);
+    await service.save(omar.id, recipe.id);
+    const before = await repos.published.findPublishedById(recipe.id);
+
+    await service.remove(lina.id, recipe.id);
+
+    const left = await service.list(lina.id);
+    expect(left.items.map((saved) => saved.recipe.id)).toEqual([other.id]);
+    expect((await service.list(omar.id)).items).toHaveLength(1);
+    expect(await repos.published.findPublishedById(recipe.id)).toEqual(before);
+  });
+
+  it('404 when the recipe is not in the collection, and nothing changes', async () => {
+    const { repos, service, maya, lina, recipe } = await setup();
+    const other = await createPublished(repos, maya.id, new Date('2026-12-21T10:00:00Z'));
+    await service.save(lina.id, other.id);
+
+    for (const id of [recipe.id, MISSING_ID, INVALID_ID]) {
+      await expect(service.remove(lina.id, id)).rejects.toMatchObject({
+        status: 404,
+        code: 'NOT_FOUND',
+      });
+    }
+    expect((await service.list(lina.id)).items).toHaveLength(1);
+  });
+});
