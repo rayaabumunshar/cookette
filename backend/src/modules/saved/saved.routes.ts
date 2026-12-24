@@ -1,6 +1,6 @@
 import { Router } from 'express';
 import { notImplemented } from '../../http/not-implemented';
-import { created } from '../../http/respond';
+import { created, ok } from '../../http/respond';
 import { validate } from '../../http/validate';
 import { requireAuth } from '../../middleware/auth';
 import { saveRecipeSchema, type SaveRecipeInput } from './saved.schemas';
@@ -15,7 +15,10 @@ export function savedRoutes(service: SavedService): Router {
     created(res, await service.save(req.auth!.userId, recipeId));
   });
 
-  router.get('/', notImplemented);
+  router.get('/', requireAuth, async (req, res) => {
+    ok(res, await service.list(req.auth!.userId));
+  });
+
   router.delete('/:recipeId', notImplemented);
   return router;
 }
