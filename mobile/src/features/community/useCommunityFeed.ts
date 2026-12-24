@@ -6,9 +6,9 @@ import { appendPage, joinPages, PAGE_SIZE, type Feed } from './feed';
 
 /**
  * The community feed for a search text ('' = everything): loads pages, reloads when you come back to
- * it, and keeps your place.
+ * it, and keeps your place. `list` lets the admin screen load through the admin endpoint.
  */
-export function useCommunityFeed(query: string) {
+export function useCommunityFeed(query: string, list = listCommunity) {
   // Each answer remembers which search it belongs to, so the screen never mislabels old results.
   const [result, setResult] = useState<{ query: string; feed: Feed } | null>(null);
   const [failure, setFailure] = useState<{ query: string; error: unknown } | null>(null);
@@ -23,7 +23,7 @@ export function useCommunityFeed(query: string) {
     if (loaded.current.query !== query) loaded.current = { query, pages: 1 };
     try {
       const numbers = Array.from({ length: loaded.current.pages }, (_, index) => index + 1);
-      const pages = await Promise.all(numbers.map((page) => listCommunity(page, PAGE_SIZE, query)));
+      const pages = await Promise.all(numbers.map((page) => list(page, PAGE_SIZE, query)));
       if (request !== latest.current) return;
       setResult({ query, feed: joinPages(pages) });
       setFailure(null);
@@ -32,7 +32,7 @@ export function useCommunityFeed(query: string) {
     } finally {
       if (request === latest.current) setLoadingMore(false);
     }
-  }, [query]);
+  }, [query, list]);
 
   // Runs when the screen comes into view, and again whenever the search text changes.
   useFocusEffect(
@@ -46,7 +46,7 @@ export function useCommunityFeed(query: string) {
     const request = (latest.current += 1);
     setLoadingMore(true);
     try {
-      const next = await listCommunity(result.feed.pages + 1, PAGE_SIZE, query);
+      const next = await list(result.feed.pages + 1, PAGE_SIZE, query);
       if (request !== latest.current) return;
       loaded.current = { query, pages: next.page };
       setResult({ query, feed: appendPage(result.feed, next) });
