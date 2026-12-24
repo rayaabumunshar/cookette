@@ -1,10 +1,22 @@
 import { Router } from 'express';
-import { notImplemented } from '../../http/not-implemented';
+import { noContent, ok } from '../../http/respond';
+import { validate } from '../../http/validate';
+import { requireAuth, requireRole } from '../../middleware/auth';
+import { listQuerySchema, type ListQuery } from '../community/community.schemas';
 import type { AdminService } from './admin.service';
 
-export function adminRoutes(_service: AdminService): Router {
+export function adminRoutes(service: AdminService): Router {
   const router = Router();
-  router.get('/', notImplemented);
-  router.delete('/:id', notImplemented);
+  router.use(requireAuth, requireRole('ADMIN'));
+
+  router.get('/', validate({ query: listQuerySchema }), async (req, res) => {
+    ok(res, await service.list(req.query as unknown as ListQuery));
+  });
+
+  router.delete('/:id', async (req, res) => {
+    await service.remove(String(req.params.id));
+    noContent(res);
+  });
+
   return router;
 }
