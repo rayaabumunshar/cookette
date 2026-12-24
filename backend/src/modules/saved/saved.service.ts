@@ -1,4 +1,4 @@
-import type { SavedRecipeDTO } from '../../contracts/api-types';
+import type { ListResult, SavedRecipeDTO } from '../../contracts/api-types';
 import { AppError } from '../../http/errors';
 import {
   DuplicateKeyError,
@@ -34,5 +34,11 @@ export class SavedService {
       }
       throw error;
     }
+  }
+
+  /** The user's own saved recipes, newest first. */
+  async list(userId: string): Promise<ListResult<SavedRecipeDTO>> {
+    const saved = await this.saved.findByUser(userId);
+    return { items: saved.map(toSavedRecipeDTO) };
   }
 }

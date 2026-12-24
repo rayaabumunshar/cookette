@@ -3,7 +3,7 @@ import request from 'supertest';
 import { buildTestApp, registerAndLogin, seedAdmin } from '../helpers/test-app';
 import { clearTestDb, startTestDb, stopTestDb } from '../helpers/test-db';
 
-// COOK-25 / US-09 through the real app and a real MongoDB, so the unique index { userId, recipeId }
+// COOK-25 / US-09 and COOK-30 / US-14 through the real app and a real MongoDB, so the unique index { userId, recipeId }
 // (not application code) is what rejects duplicates.
 const SAVED = '/api/v1/saved-recipes';
 const RECIPES = '/api/v1/recipes';
@@ -14,11 +14,11 @@ const save = (token: string, body: object) =>
   request(app).post(SAVED).set(bearer(token)).send(body);
 const countSaved = () => mongoose.connection.collection('savedrecipes').countDocuments();
 
-async function createRecipe(token: string, publish = true): Promise<string> {
+async function createRecipe(token: string, publish = true, title = 'Lentil soup'): Promise<string> {
   const res = await request(app)
     .post(RECIPES)
     .set(bearer(token))
-    .send({ title: 'Lentil soup', ingredients: ['lentils', 'onion'], instructions: 'Simmer.' })
+    .send({ title, ingredients: ['lentils', 'onion'], instructions: 'Simmer.' })
     .expect(201);
   const id = res.body.data.id as string;
   if (publish) await request(app).patch(`${RECIPES}/${id}/publish`).set(bearer(token)).expect(200);
@@ -136,5 +136,54 @@ describe('POST /api/v1/saved-recipes', () => {
       .send({ recipeId: 'f'.repeat(24) })
       .expect(401);
     expect(await countSaved()).toBe(0);
+  });
+});
+
+describe('GET /api/v1/saved-recipes', () => {
+  const list = (token: string) => request(app).get(SAVED).set(bearer(token));
+
+  it("200: only the caller's saved recipes, newest first, with title and author (AC-01, AC-02)", async () => {
+    const maya = await registerAndLogin(app, { displayName: 'Maya' });
+    const omar = await registerAndLogin(app, { displayName: 'Omar' });
+    const lina = await registerAndLogin(app, { displayName: 'Lina' });
+    const soup = await createRecipe(maya.token, true, 'Lentil soup');
+    const cake = await createRecipe(omar.token, true, 'Orange cake');
+    // Lina saves the newer recipe first, so the order must come from the save, not the recipe.
+    const first = (await save(lina.token, { recipeId: cake }).expect(201)).body.data;
+    const second = (await save(lina.token, { recipeId: soup }).expect(201)).body.data;
+    await save(maya.token, { recipeId: cake }).expect(201);
+
+    const res = await list(lina.token);
+
+    expect(res.status).toBe(200);
+    expect(res.body.data).toEqual({ items: [second, first] });
+    expect(res.body.data.items).toMatchObject([
+      { recipe: { id: soup, title: 'Lentil soup', ownerName: 'Maya' } },
+      { recipe: { id: cake, title: 'Orange cake', ownerName: 'Omar' } },
+    ]);
+  });
+
+  it('200 with an empty list when nothing is saved, even if others saved something', async () => {
+    const { maya, lina, recipeId } = await setup();
+    await save(lina.token, { recipeId }).expect(201);
+
+    const res = await list(maya.token).expect(200);
+    expect(res.body.data).toEqual({ items: [] });
+  });
+
+  it('leaves out a recipe that its owner deleted', async () => {
+    const { maya, lina, recipeId } = await setup();
+    const kept = await createRecipe(maya.token, true, 'Orange cake');
+    await save(lina.token, { recipeId }).expect(201);
+    await save(lina.token, { recipeId: kept }).expect(201);
+
+    await request(app).delete(`${RECIPES}/${recipeId}`).set(bearer(maya.token)).expect(204);
+
+    const res = await list(lina.token).expect(200);
+    expect(res.body.data.items.map((s: { recipe: { id: string } }) => s.recipe.id)).toEqual([kept]);
+  });
+
+  it('401 without a token', async () => {
+    await request(app).get(SAVED).expect(401);
   });
 });

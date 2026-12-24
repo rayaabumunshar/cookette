@@ -88,3 +88,24 @@ describe('SavedService.save', () => {
     await expect(service.save(lina.id, recipe.id)).rejects.toThrow('database down');
   });
 });
+
+describe('SavedService.list', () => {
+  it("returns only the user's saved recipes, newest first, with their authors", async () => {
+    const { repos, service, maya, lina, recipe } = await setup();
+    const later = await createPublished(repos, maya.id, new Date('2026-12-21T10:00:00Z'));
+    const omar = await createUser(repos, 'Omar');
+    await service.save(lina.id, later.id);
+    await service.save(lina.id, recipe.id);
+    await service.save(omar.id, later.id);
+
+    const { items } = await service.list(lina.id);
+
+    expect(items.map((saved) => saved.recipe.id)).toEqual([recipe.id, later.id]);
+    expect(items.map((saved) => saved.recipe.ownerName)).toEqual(['Maya', 'Maya']);
+  });
+
+  it('is empty when nothing is saved', async () => {
+    const { service, lina } = await setup();
+    expect(await service.list(lina.id)).toEqual({ items: [] });
+  });
+});
