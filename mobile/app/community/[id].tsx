@@ -10,6 +10,7 @@ import { RecipeCover } from '../../src/features/community/RecipeCover';
 import { formatDate } from '../../src/features/recipes/format';
 import { canRetry, loadErrorMessage } from '../../src/features/recipes/loadError';
 import { RecipeSections } from '../../src/features/recipes/RecipeSections';
+import { SaveRecipeButton } from '../../src/features/saved/SaveRecipeButton';
 import { colors, spacing, typography } from '../../src/theme';
 
 export default function CommunityRecipeScreen() {
@@ -69,7 +70,7 @@ export default function CommunityRecipeScreen() {
       {recipe.caption ? <Text style={styles.caption}>{recipe.caption}</Text> : null}
       <RecipeCover id={recipe.id} title={recipe.title} />
 
-      {/* The "Save recipe" button (COOK-25) goes here. */}
+      <SaveRecipeButton recipeId={recipe.id} ownerId={recipe.ownerId} />
 
       <RecipeSections ingredients={recipe.ingredients} instructions={recipe.instructions} />
     </Screen>
