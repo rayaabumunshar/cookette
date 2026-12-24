@@ -1,6 +1,10 @@
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import cors from 'cors';
 import express, { Router, type Express } from 'express';
 import helmet from 'helmet';
+import swaggerUi from 'swagger-ui-express';
+import { parse } from 'yaml';
 import type { Container } from './container';
 import { createErrorHandler, notFoundHandler } from './http/error-handler';
 import { adminRoutes } from './modules/admin/admin.routes';
@@ -18,6 +22,10 @@ export function createApp(c: Container): Express {
   app.use(helmet());
   app.use(cors());
   app.use(express.json({ limit: '100kb' }));
+
+  // One level above both src/ and dist/, so the same path works in tests and in production.
+  const openapi = parse(readFileSync(join(__dirname, '..', 'openapi.yaml'), 'utf8')) as object;
+  app.use('/api/docs', swaggerUi.serve, swaggerUi.setup(openapi));
 
   const v1 = Router();
   v1.use('/health', healthRoutes());
