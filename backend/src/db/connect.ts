@@ -12,7 +12,8 @@ export class DatabaseConnectionError extends Error {
 
 /** Removes any user:password@ part so credentials never end up in an error message. */
 function redactUri(uri: string): string {
-  return uri.replace(/\/\/[^@/]*@/, '//<redacted>@');
+  // Greedy, up to the last "@": a password with an unescaped "@" or "/" must not slip through.
+  return uri.replace(/\/\/.*@/, '//<redacted>@');
 }
 
 export async function connectDatabase(

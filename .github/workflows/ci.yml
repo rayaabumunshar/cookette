@@ -92,5 +92,9 @@ jobs:
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v7
-      - name: Production image builds
-        run: docker build --target runtime backend
+      # --wait succeeds only once both containers are healthy, so this proves the image really runs.
+      - name: Production image builds, starts and serves
+        run: |
+          cp .env.example .env
+          docker compose up --build --detach --wait --wait-timeout 180 || { docker compose logs backend; exit 1; }
+          curl --fail --silent --show-error --output /dev/null http://localhost:4000/api/docs/

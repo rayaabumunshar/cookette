@@ -16,6 +16,16 @@ describe('connectDatabase failures (no database needed)', () => {
     expect((error as Error).message).not.toContain('secret');
   });
 
+  it.each(['Head@TailSecret', 'Head/TailSecret'])(
+    'never leaks an unescaped password (%s)',
+    async (password) => {
+      const error = await connectDatabase(`mongodb://user:${password}@127.0.0.1:1/cookette`, {
+        timeoutMs: 500,
+      }).catch((e: Error) => e);
+      expect((error as Error).message).not.toMatch(/Head|Tail/);
+    },
+  );
+
   it('fails clearly when MONGODB_URI is missing', async () => {
     await expect(connectDatabase(undefined)).rejects.toThrow('MONGODB_URI is not set');
   });
