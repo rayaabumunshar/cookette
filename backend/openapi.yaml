@@ -1,0 +1,373 @@
+openapi: 3.1.0
+info:
+  title: Cookette API
+  version: 1.0.0
+  description: >
+    To try protected endpoints: run "Log in" (or "Register"), copy data.token, press Authorize and paste it.
+    Moderation endpoints need the token of an administrator. Successful answers are wrapped in "data";
+    errors look like {"error": {"code", "message", "details"}}.
+# Relative, so "Try it out" works on localhost and in production alike.
+servers:
+  - url: /api/v1
+tags:
+  - { name: Health }
+  - { name: Auth }
+  - { name: Recipes, description: The signed-in user's own recipes }
+  - { name: Community, description: Published recipes, public }
+  - { name: Saved }
+  - { name: Imports }
+  - { name: Admin, description: Administrators only }
+security:
+  - bearerAuth: []
+
+paths:
+  /health:
+    get:
+      tags: [Health]
+      summary: Is the API and its database up
+      security: []
+      responses:
+        '200': { description: 'Up: {"status":"ok","db":"up"}' }
+        '503': { description: 'Database down: {"status":"error","db":"down"}' }
+
+  /auth/register:
+    post:
+      tags: [Auth]
+      summary: Register and sign in
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/RegisterRequest' }
+            example: { displayName: Maya, email: maya@example.com, password: cookie123 }
+      responses:
+        '201': { $ref: '#/components/responses/AuthResult' }
+        '400': { $ref: '#/components/responses/Invalid' }
+        '409': { description: EMAIL_ALREADY_REGISTERED }
+  /auth/login:
+    post:
+      tags: [Auth]
+      summary: Log in
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/LoginRequest' }
+            example: { email: maya@example.com, password: cookie123 }
+      responses:
+        '200': { $ref: '#/components/responses/AuthResult' }
+        '400': { $ref: '#/components/responses/Invalid' }
+        '401': { description: INVALID_CREDENTIALS }
+  /auth/logout:
+    post:
+      tags: [Auth]
+      summary: End the current session
+      responses:
+        '204': { description: Logged out; the token no longer works }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+  /auth/me:
+    get:
+      tags: [Auth]
+      summary: The signed-in user
+      responses:
+        '200':
+          {
+            description: 'data: User',
+            content: { application/json: { schema: { $ref: '#/components/schemas/User' } } },
+          }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+
+  /recipes:
+    get:
+      tags: [Recipes]
+      summary: List my recipes
+      responses:
+        '200': { description: 'data.items: Recipe[]' }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+    post:
+      tags: [Recipes]
+      summary: Create a private recipe
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/RecipeInput' }
+            example:
+              {
+                title: Strawberry Shortcake,
+                ingredients: [2 cups flour, 1 cup strawberries],
+                instructions: Bake and assemble.,
+              }
+      responses:
+        '201': { $ref: '#/components/responses/Recipe' }
+        '400': { $ref: '#/components/responses/Invalid' }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+  /recipes/{id}:
+    parameters: [{ $ref: '#/components/parameters/Id' }]
+    get:
+      tags: [Recipes]
+      summary: View one of my recipes
+      responses:
+        '200': { $ref: '#/components/responses/Recipe' }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+    patch:
+      tags: [Recipes]
+      summary: Edit my recipe (send at least one field)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/RecipePatch' }
+            example: { title: Better Shortcake }
+      responses:
+        '200': { $ref: '#/components/responses/Recipe' }
+        '400': { $ref: '#/components/responses/Invalid' }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+    delete:
+      tags: [Recipes]
+      summary: Delete my recipe (also leaves everyone's Saved)
+      responses:
+        '204': { description: Deleted }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+  /recipes/{id}/publish:
+    parameters: [{ $ref: '#/components/parameters/Id' }]
+    patch:
+      tags: [Recipes]
+      summary: Publish my recipe to the community
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/PublishRequest' }
+            example: { caption: My grandmother's recipe. }
+      responses:
+        '200': { $ref: '#/components/responses/Recipe' }
+        '400': { $ref: '#/components/responses/Invalid' }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+
+  /community/recipes:
+    get:
+      tags: [Community]
+      summary: Browse and search published recipes, newest first
+      security: []
+      parameters: &listParameters
+        - {
+            name: q,
+            in: query,
+            schema: { type: string, maxLength: 100 },
+            description: Text in the title or an ingredient,
+          }
+        - { name: page, in: query, schema: { type: integer, minimum: 1, default: 1 } }
+        - {
+            name: limit,
+            in: query,
+            schema: { type: integer, minimum: 1, maximum: 50, default: 20 },
+          }
+      responses:
+        '200': { $ref: '#/components/responses/Page' }
+        '400': { $ref: '#/components/responses/Invalid' }
+  /community/recipes/{id}:
+    parameters: [{ $ref: '#/components/parameters/Id' }]
+    get:
+      tags: [Community]
+      summary: View a published recipe
+      security: []
+      responses:
+        '200':
+          {
+            description: 'data: PublicRecipe',
+            content:
+              { application/json: { schema: { $ref: '#/components/schemas/PublicRecipe' } } },
+          }
+        '404': { $ref: '#/components/responses/NotFound' }
+
+  /saved-recipes:
+    get:
+      tags: [Saved]
+      summary: List my saved recipes
+      responses:
+        '200': { description: 'data.items: SavedRecipe[] (id, recipe, savedAt)' }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+    post:
+      tags: [Saved]
+      summary: Save someone else's published recipe
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/SaveRecipeRequest' }
+            example: { recipeId: 676302b9c1f4a2b5d0e1a010 }
+      responses:
+        '201': { description: 'data: SavedRecipe' }
+        '400': { description: VALIDATION_ERROR or CANNOT_SAVE_OWN_RECIPE }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { description: ALREADY_SAVED }
+  /saved-recipes/{recipeId}:
+    parameters:
+      - { name: recipeId, in: path, required: true, schema: { type: string } }
+    delete:
+      tags: [Saved]
+      summary: Remove a recipe from my Saved
+      responses:
+        '204': { description: Removed }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '404': { $ref: '#/components/responses/NotFound' }
+
+  /imported-links:
+    get:
+      tags: [Imports]
+      summary: List my imported links
+      responses:
+        '200': { description: 'data.items: ImportedLink[] (id, url, sourcePlatform, createdAt)' }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+    post:
+      tags: [Imports]
+      summary: Save a recipe link
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ImportLinkRequest' }
+            example: { url: 'https://www.tiktok.com/@chef/video/7312345678901234567' }
+      responses:
+        '201': { description: 'data: ImportedLink' }
+        '400': { $ref: '#/components/responses/Invalid' }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '409': { description: LINK_ALREADY_IMPORTED }
+
+  /admin/recipes:
+    get:
+      tags: [Admin]
+      summary: List published recipes for moderation
+      parameters: *listParameters
+      responses:
+        '200': { $ref: '#/components/responses/Page' }
+        '400': { $ref: '#/components/responses/Invalid' }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+  /admin/recipes/{id}:
+    parameters: [{ $ref: '#/components/parameters/Id' }]
+    delete:
+      tags: [Admin]
+      summary: Remove a published recipe for everyone
+      responses:
+        '204': { description: Removed }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+
+components:
+  securitySchemes:
+    bearerAuth: { type: http, scheme: bearer, bearerFormat: JWT }
+  parameters:
+    Id:
+      {
+        name: id,
+        in: path,
+        required: true,
+        schema: { type: string },
+        example: 676302b9c1f4a2b5d0e1a010,
+      }
+  responses:
+    Invalid: { description: VALIDATION_ERROR with details per field }
+    Unauthenticated: { description: UNAUTHENTICATED (no, invalid, expired or revoked token) }
+    Forbidden: { description: FORBIDDEN }
+    NotFound: { description: NOT_FOUND }
+    AuthResult:
+      description: 'data: AuthResult'
+      content: { application/json: { schema: { $ref: '#/components/schemas/AuthResult' } } }
+    Recipe:
+      description: 'data: Recipe'
+      content: { application/json: { schema: { $ref: '#/components/schemas/Recipe' } } }
+    Page:
+      description: 'data: { items: PublicRecipe[], page, limit, total }'
+  schemas:
+    User:
+      type: object
+      properties:
+        id: { type: string }
+        displayName: { type: string }
+        email: { type: string, format: email }
+        role: { type: string, enum: [USER, ADMIN] }
+        createdAt: { type: string, format: date-time }
+    AuthResult:
+      type: object
+      properties:
+        user: { $ref: '#/components/schemas/User' }
+        token: { type: string }
+        expiresAt: { type: string, format: date-time }
+    Recipe:
+      type: object
+      properties:
+        id: { type: string }
+        ownerId: { type: string }
+        title: { type: string }
+        ingredients: { type: array, items: { type: string } }
+        instructions: { type: string }
+        status: { type: string, enum: [PRIVATE, PUBLISHED] }
+        publishedAt: { type: [string, 'null'], format: date-time }
+        caption: { type: [string, 'null'] }
+        createdAt: { type: string, format: date-time }
+        updatedAt: { type: string, format: date-time }
+    PublicRecipe:
+      allOf:
+        - { $ref: '#/components/schemas/Recipe' }
+        - { type: object, properties: { ownerName: { type: string } } }
+    RegisterRequest:
+      type: object
+      required: [displayName, email, password]
+      additionalProperties: false
+      properties:
+        displayName: { type: string, minLength: 2, maxLength: 50 }
+        email: { type: string, format: email, maxLength: 254 }
+        password:
+          {
+            type: string,
+            minLength: 8,
+            description: 'At most 72 bytes, with a letter and a number',
+          }
+    LoginRequest:
+      type: object
+      required: [email, password]
+      properties:
+        email: { type: string }
+        password: { type: string }
+    RecipeInput:
+      type: object
+      required: [title, ingredients, instructions]
+      additionalProperties: false
+      properties: &recipeFields
+        title: { type: string, maxLength: 100 }
+        ingredients:
+          { type: array, minItems: 1, maxItems: 50, items: { type: string, maxLength: 200 } }
+        instructions: { type: string, maxLength: 5000 }
+    RecipePatch:
+      type: object
+      minProperties: 1
+      additionalProperties: false
+      properties: *recipeFields
+    PublishRequest:
+      type: object
+      properties:
+        caption: { type: string, maxLength: 500 }
+    SaveRecipeRequest:
+      type: object
+      required: [recipeId]
+      properties:
+        recipeId: { type: string }
+    ImportLinkRequest:
+      type: object
+      required: [url]
+      properties:
+        url: { type: string, format: uri, maxLength: 2048 }
