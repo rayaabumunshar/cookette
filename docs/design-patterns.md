@@ -21,8 +21,20 @@ We use two patterns, each for a problem we actually had: **Repository** (backend
 
 ```mermaid
 classDiagram
-  class RecipeRepository { <<interface>> create() findById() findByOwner() update() markPublished() deleteById() }
-  class PublishedRecipeQueries { <<interface>> findPublished() findPublishedById() }
+  class RecipeRepository {
+    <<interface>>
+    create()
+    findById()
+    findByOwner()
+    update()
+    markPublished()
+    deleteById()
+  }
+  class PublishedRecipeQueries {
+    <<interface>>
+    findPublished()
+    findPublishedById()
+  }
   RecipeRepository <|.. MongoRecipeRepository
   PublishedRecipeQueries <|.. MongoRecipeRepository
   RecipeRepository <|.. InMemoryRecipeRepository
@@ -66,8 +78,17 @@ sequenceDiagram
 
 ```mermaid
 classDiagram
-  class ShareSource { <<interface>> getLink() IncomingLink }
-  class ShareIntent { <<library>> text webUrl files meta }
+  class ShareSource {
+    <<interface>>
+    getLink() IncomingLink
+  }
+  class ShareIntent {
+    <<library>>
+    text
+    webUrl
+    files
+    meta
+  }
   ShareSource <|.. ExpoShareIntentAdapter
   ShareSource <|.. ManualLinkSource
   ExpoShareIntentAdapter --> ShareIntent : adapts
