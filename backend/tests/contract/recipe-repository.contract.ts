@@ -24,6 +24,7 @@ export function describeRecipeRepositoryContract(name: string, makeRepos: MakeRe
           instructions: 'Bake.',
           status: 'PRIVATE',
           publishedAt: null,
+          caption: null,
         });
         expect(recipe.createdAt).toBeInstanceOf(Date);
         expect(recipe.updatedAt).toBeInstanceOf(Date);
@@ -122,6 +123,7 @@ export function describeRecipeRepositoryContract(name: string, makeRepos: MakeRe
           status: 'PRIVATE',
           ownerId: owner.id,
           publishedAt: null,
+          caption: null,
         });
       });
 
@@ -157,6 +159,34 @@ export function describeRecipeRepositoryContract(name: string, makeRepos: MakeRe
 
         expect(again?.status).toBe('PUBLISHED');
         expect(again?.publishedAt).toEqual(first);
+      });
+
+      it('stores the caption of the first publication only', async () => {
+        const repos = await makeRepos();
+        const owner = await createUser(repos);
+        const created = await createRecipe(repos, owner.id);
+        const at = new Date('2026-12-01T10:00:00.000Z');
+
+        // A leading "$" must be kept as text (Mongo reads it as a field name in a pipeline).
+        const first = await repos.recipes.markPublished(created.id, at, '$5 cake, so good');
+        const again = await repos.recipes.markPublished(created.id, at, 'a different story');
+
+        expect(first?.caption).toBe('$5 cake, so good');
+        expect(again?.caption).toBe('$5 cake, so good');
+        expect((await repos.published.findPublishedById(created.id))?.caption).toBe(
+          '$5 cake, so good',
+        );
+      });
+
+      it('does not add a caption when an already published recipe is published again', async () => {
+        const repos = await makeRepos();
+        const owner = await createUser(repos);
+        const created = await createRecipe(repos, owner.id);
+
+        await repos.recipes.markPublished(created.id, new Date());
+        const again = await repos.recipes.markPublished(created.id, new Date(), 'late story');
+
+        expect(again?.caption).toBeNull();
       });
 
       it('returns null for a missing or malformed id', async () => {

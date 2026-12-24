@@ -1,11 +1,12 @@
 import { Router } from 'express';
 import { created, noContent, ok } from '../../http/respond';
-import { notImplemented } from '../../http/not-implemented';
 import { validate } from '../../http/validate';
 import { requireAuth } from '../../middleware/auth';
 import {
+  publishSchema,
   recipeInputSchema,
   recipePatchSchema,
+  type PublishParsed,
   type RecipeInputParsed,
   type RecipePatchParsed,
 } from './recipes.schemas';
@@ -39,7 +40,9 @@ export function recipesRoutes(service: RecipeService): Router {
     noContent(res);
   });
 
-  // Publishing arrives with COOK-24.
-  router.patch('/:id/publish', notImplemented);
+  router.patch('/:id/publish', requireAuth, validate({ body: publishSchema }), async (req, res) => {
+    const { caption } = req.body as PublishParsed;
+    ok(res, await service.publish(req.auth!.userId, String(req.params.id), caption));
+  });
   return router;
 }

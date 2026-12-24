@@ -32,6 +32,8 @@ export interface Recipe {
   instructions: string;
   status: RecipeStatus;
   publishedAt: Date | null;
+  /** The author's own words, written when publishing. */
+  caption: string | null;
   createdAt: Date;
   updatedAt: Date;
 }
@@ -89,7 +91,8 @@ export interface RecipeRepository {
     id: string,
     changes: Partial<Pick<Recipe, 'title' | 'ingredients' | 'instructions'>>,
   ): Promise<Recipe | null>;
-  markPublished(id: string, at: Date): Promise<Recipe | null>;
+  /** Idempotent: the first publication sets publishedAt and caption, later calls change neither. */
+  markPublished(id: string, at: Date, caption?: string | null): Promise<Recipe | null>;
   deleteById(id: string): Promise<boolean>;
 }
 export interface PublishedRecipeQueries {

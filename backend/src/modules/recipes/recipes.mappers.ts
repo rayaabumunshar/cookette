@@ -11,6 +11,7 @@ export function toRecipeDTO(recipe: Recipe): RecipeDTO {
     instructions: recipe.instructions,
     status: recipe.status,
     publishedAt: recipe.publishedAt ? recipe.publishedAt.toISOString() : null,
+    caption: recipe.caption,
     createdAt: recipe.createdAt.toISOString(),
     updatedAt: recipe.updatedAt.toISOString(),
   };

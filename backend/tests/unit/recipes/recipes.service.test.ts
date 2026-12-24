@@ -220,3 +220,56 @@ describe('RecipeService.deleteOwn', () => {
     await expect(service.deleteOwn(owner, id)).rejects.toMatchObject({ status: 404 });
   });
 });
+
+describe('RecipeService.publish', () => {
+  const owner = 'a'.repeat(24);
+
+  it('publishes with the story and shows it in the community queries', async () => {
+    const { repos, service } = setup();
+    const created = await service.create(owner, input);
+
+    const published = await service.publish(owner, created.id, 'I made it and it is lovely.');
+
+    expect(published).toMatchObject({
+      status: 'PUBLISHED',
+      caption: 'I made it and it is lovely.',
+    });
+    expect(published.publishedAt).toEqual(expect.any(String));
+    expect(await repos.published.findPublishedById(created.id)).not.toBeNull();
+  });
+
+  it('is unchanged when called again', async () => {
+    const { service } = setup();
+    const created = await service.create(owner, input);
+    const first = await service.publish(owner, created.id, 'First story');
+
+    const again = await service.publish(owner, created.id, 'Second story');
+
+    expect(again).toEqual(first);
+  });
+
+  it('has no story when none (or an empty one) is given', async () => {
+    const { service } = setup();
+    const created = await service.create(owner, input);
+    expect((await service.publish(owner, created.id, '')).caption).toBeNull();
+  });
+
+  it('403 for someone else, and the recipe stays private', async () => {
+    const { service } = setup();
+    const created = await service.create(owner, input);
+
+    await expect(service.publish('b'.repeat(24), created.id)).rejects.toMatchObject({
+      status: 403,
+      code: 'FORBIDDEN',
+    });
+    expect((await service.getOwn(owner, created.id)).status).toBe('PRIVATE');
+  });
+
+  it.each([
+    ['an unknown id', 'c'.repeat(24)],
+    ['a malformed id', 'not-an-id'],
+  ])('404 for %s', async (_label, id) => {
+    const { service } = setup();
+    await expect(service.publish(owner, id)).rejects.toMatchObject({ status: 404 });
+  });
+});

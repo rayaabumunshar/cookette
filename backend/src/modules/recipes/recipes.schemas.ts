@@ -42,3 +42,15 @@ export const recipePatchSchema = recipeInputSchema
   });
 
 export type RecipePatchParsed = z.infer<typeof recipePatchSchema>;
+
+const CAPTION_MESSAGE = 'Your story must be 500 characters or fewer.';
+
+/** Publish: the body is optional. A blank story means no story. Other keys are rejected. */
+export const publishSchema = z.preprocess(
+  (body) => body ?? {},
+  z.strictObject({
+    caption: z.string(CAPTION_MESSAGE).trim().max(500, CAPTION_MESSAGE).optional(),
+  }),
+);
+
+export type PublishParsed = z.infer<typeof publishSchema>;

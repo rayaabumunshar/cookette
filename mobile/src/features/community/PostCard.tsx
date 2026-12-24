@@ -18,7 +18,13 @@ export function PostCard({ recipe, onPress }: { recipe: PublicRecipeDTO; onPress
     <Pressable
       onPress={onPress}
       accessibilityRole="button"
-      accessibilityLabel={`${recipe.title}, by ${recipe.ownerName}, ${ingredientCount(recipe.ingredients.length)}`}
+      accessibilityLabel={[
+        `${recipe.title}, by ${recipe.ownerName}`,
+        recipe.caption,
+        ingredientCount(recipe.ingredients.length),
+      ]
+        .filter(Boolean)
+        .join(', ')}
       style={({ pressed }) => [styles.card, pressed && styles.pressed]}
     >
       <View style={styles.author}>
@@ -30,6 +36,12 @@ export function PostCard({ recipe, onPress }: { recipe: PublicRecipeDTO; onPress
           {date ? <Text style={styles.date}>{date}</Text> : null}
         </View>
       </View>
+
+      {recipe.caption ? (
+        <Text style={styles.caption} numberOfLines={4}>
+          {recipe.caption}
+        </Text>
+      ) : null}
 
       <RecipeCover id={recipe.id} title={recipe.title} />
 
@@ -75,6 +87,7 @@ const styles = StyleSheet.create({
   authorText: { flex: 1 },
   name: { ...typography.label, fontSize: 16, color: colors.text },
   date: { ...typography.caption, color: colors.textMuted },
+  caption: { ...typography.body, color: colors.text, marginBottom: spacing.md },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm, marginTop: spacing.md },
   chip: {
     maxWidth: '100%',
