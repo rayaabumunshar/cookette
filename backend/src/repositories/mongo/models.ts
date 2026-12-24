@@ -35,6 +35,7 @@ export interface RecipeDoc {
   instructions: string;
   status: (typeof STATUSES)[number];
   publishedAt: Date | null;
+  caption?: string | null;
   createdAt: Date;
   updatedAt: Date;
 }
@@ -98,6 +99,7 @@ const recipeSchema = new Schema<RecipeDoc>(
     instructions: { type: String, required: true, trim: true, minlength: 1, maxlength: 10000 },
     status: { type: String, enum: STATUSES, required: true, default: 'PRIVATE' },
     publishedAt: { type: Date, default: null },
+    caption: { type: String, trim: true, maxlength: 500, default: null },
   },
   { timestamps: true, versionKey: false },
 );

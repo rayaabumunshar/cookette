@@ -50,6 +50,17 @@ export class RecipeService {
   }
 
   /**
+   * Makes the caller's recipe visible in the community (404 / 403 first). Calling it again changes
+   * nothing: it stays published with the same publishedAt and story.
+   */
+  async publish(userId: string, recipeId: string, caption?: string): Promise<RecipeDTO> {
+    await this.getOwn(userId, recipeId);
+    const published = await this.recipes.markPublished(recipeId, new Date(), caption || null);
+    if (!published) throw AppError.notFound('Recipe not found.');
+    return toRecipeDTO(published);
+  }
+
+  /**
    * Deletes the caller's recipe (404 / 403 first, so nothing happens to someone else's), then removes it
    * from everyone's Saved collection, so no user is left with a saved recipe that no longer exists.
    */

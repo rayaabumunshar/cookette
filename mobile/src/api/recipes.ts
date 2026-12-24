@@ -29,3 +29,15 @@ export async function updateRecipe(id: string, patch: RecipePatch): Promise<Reci
 export async function deleteRecipe(id: string): Promise<void> {
   await apiRequest<void>(`/recipes/${encodeURIComponent(id)}`, { method: 'DELETE' });
 }
+
+/**
+ * Shares one of your recipes with the community, optionally with a few words about it. Publishing an
+ * already published recipe changes nothing.
+ */
+export async function publishRecipe(id: string, caption = ''): Promise<RecipeDTO> {
+  const story = caption.trim();
+  return apiRequest<RecipeDTO>(`/recipes/${encodeURIComponent(id)}/publish`, {
+    method: 'PATCH',
+    body: story ? { caption: story } : undefined,
+  });
+}

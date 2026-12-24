@@ -66,6 +66,7 @@ export default function CommunityRecipeScreen() {
           {published ? <Text style={styles.date}>Published {published}</Text> : null}
         </View>
       </View>
+      {recipe.caption ? <Text style={styles.caption}>{recipe.caption}</Text> : null}
       <RecipeCover id={recipe.id} title={recipe.title} />
 
       {/* The "Save recipe" button (COOK-25) goes here. */}
@@ -80,4 +81,5 @@ const styles = StyleSheet.create({
   authorText: { flex: 1 },
   name: { ...typography.label, fontSize: 16, color: colors.text },
   date: { ...typography.caption, color: colors.textMuted },
+  caption: { ...typography.body, color: colors.text, marginBottom: spacing.lg },
 });

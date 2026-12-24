@@ -7,7 +7,7 @@ export type SourcePlatform = 'INSTAGRAM' | 'TIKTOK' | 'YOUTUBE' | 'PINTEREST' | 
 export interface UserDTO { id: string; displayName: string; email: string; role: Role; createdAt: string; }
 export interface AuthResult { user: UserDTO; token: string; expiresAt: string; }
 export interface RecipeDTO { id: string; ownerId: string; title: string; ingredients: string[]; instructions: string;
-  status: RecipeStatus; publishedAt: string | null; createdAt: string; updatedAt: string; }
+  status: RecipeStatus; publishedAt: string | null; caption: string | null; createdAt: string; updatedAt: string; }
 export interface PublicRecipeDTO extends RecipeDTO { ownerName: string; }
 export interface SavedRecipeDTO { id: string; recipe: PublicRecipeDTO; savedAt: string; }
 export interface ImportedLinkDTO { id: string; url: string; sourcePlatform: SourcePlatform; createdAt: string; }
@@ -18,6 +18,7 @@ export interface RegisterRequest { displayName: string; email: string; password:
 export interface LoginRequest { email: string; password: string; }
 export interface RecipeInput { title: string; ingredients: string[]; instructions: string; }
 export type RecipePatch = Partial<RecipeInput>;
+export interface PublishRequest { caption?: string; }
 export interface SaveRecipeRequest { recipeId: string; }
 export interface ImportLinkRequest { url: string; }
 

@@ -19,6 +19,7 @@ export function toRecipe(doc: RecipeDoc): Recipe {
     instructions: doc.instructions,
     status: doc.status,
     publishedAt: doc.publishedAt ?? null,
+    caption: doc.caption ?? null,
     createdAt: doc.createdAt,
     updatedAt: doc.updatedAt,
   };
@@ -92,12 +93,27 @@ export class MongoRecipeRepository implements RecipeRepository, PublishedRecipeQ
     return doc ? toRecipe(doc) : null;
   }
 
-  async markPublished(id: string, at: Date): Promise<Recipe | null> {
+  async markPublished(id: string, at: Date, caption?: string | null): Promise<Recipe | null> {
     if (!isValidId(id)) return null;
-    // One atomic, idempotent update: the first publishedAt wins.
+    // One atomic, idempotent update: the first publication wins. $literal keeps text such as "$5 cake"
+    // from being read as a field name.
     const doc = await RecipeModel.findOneAndUpdate(
       { _id: toObjectId(id) },
-      [{ $set: { status: 'PUBLISHED', publishedAt: { $ifNull: ['$publishedAt', at] } } }],
+      [
+        {
+          $set: {
+            status: 'PUBLISHED',
+            publishedAt: { $ifNull: ['$publishedAt', at] },
+            caption: {
+              $cond: [
+                { $eq: ['$status', 'PUBLISHED'] },
+                { $ifNull: ['$caption', null] },
+                { $literal: caption ?? null },
+              ],
+            },
+          },
+        },
+      ],
       { returnDocument: 'after', updatePipeline: true },
     ).lean<RecipeDoc>();
     return doc ? toRecipe(doc) : null;

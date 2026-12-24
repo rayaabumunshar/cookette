@@ -46,6 +46,7 @@ export class InMemoryRecipeRepository implements RecipeRepository, PublishedReci
       instructions: input.instructions,
       status: 'PRIVATE',
       publishedAt: null,
+      caption: null,
       createdAt: now,
       updatedAt: now,
     };
@@ -79,10 +80,11 @@ export class InMemoryRecipeRepository implements RecipeRepository, PublishedReci
     return copy(row);
   }
 
-  async markPublished(id: string, at: Date): Promise<Recipe | null> {
+  async markPublished(id: string, at: Date, caption?: string | null): Promise<Recipe | null> {
     const row = this.find(id);
     if (!row) return null;
-    // Idempotent: the first publishedAt wins.
+    // Idempotent: the first publication wins.
+    if (row.status !== 'PUBLISHED') row.caption = caption ?? null;
     row.publishedAt = row.publishedAt ?? at;
     row.status = 'PUBLISHED';
     return copy(row);

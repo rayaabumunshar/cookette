@@ -27,6 +27,7 @@ type TextFieldProps = {
   autoComplete?: TextInputProps['autoComplete'];
   returnKeyType?: TextInputProps['returnKeyType'];
   onSubmitEditing?: () => void;
+  maxLength?: number;
 };
 
 // Label above, error below in the danger colour (with an icon, so it never relies on colour alone).
@@ -45,6 +46,7 @@ export function TextField({
   autoComplete,
   returnKeyType,
   onSubmitEditing,
+  maxLength,
 }: TextFieldProps) {
   const [focused, setFocused] = useState(false);
   const borderColor = error ? colors.danger : focused ? colors.primary : colors.textMuted;
@@ -64,6 +66,7 @@ export function TextField({
         autoComplete={autoComplete}
         returnKeyType={returnKeyType}
         onSubmitEditing={onSubmitEditing}
+        maxLength={maxLength}
         placeholder={placeholder}
         placeholderTextColor={colors.textMuted}
         accessibilityLabel={label}

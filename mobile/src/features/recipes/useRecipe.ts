@@ -29,5 +29,5 @@ export function useRecipe(id: string) {
     void load();
   };
 
-  return { recipe, error, retry };
+  return { recipe, setRecipe, error, retry };
 }

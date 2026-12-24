@@ -1,5 +1,12 @@
 import { apiRequest } from '../client';
-import { createRecipe, deleteRecipe, getRecipe, listRecipes, updateRecipe } from '../recipes';
+import {
+  createRecipe,
+  deleteRecipe,
+  getRecipe,
+  listRecipes,
+  publishRecipe,
+  updateRecipe,
+} from '../recipes';
 import type { RecipeDTO, RecipeInput } from '../types';
 
 jest.mock('../client');
@@ -83,5 +90,25 @@ describe('deleteRecipe', () => {
     jest.mocked(apiRequest).mockRejectedValue(failure);
 
     await expect(deleteRecipe('r1')).rejects.toBe(failure);
+  });
+});
+
+describe('publishRecipe', () => {
+  beforeEach(() => jest.mocked(apiRequest).mockResolvedValue({}));
+
+  it('PATCHes /recipes/:id/publish with the trimmed story', async () => {
+    await publishRecipe('r1', '  So good.  ');
+    expect(apiRequest).toHaveBeenCalledWith('/recipes/r1/publish', {
+      method: 'PATCH',
+      body: { caption: 'So good.' },
+    });
+  });
+
+  it('sends no body when there is no story', async () => {
+    await publishRecipe('r1', '   ');
+    expect(apiRequest).toHaveBeenCalledWith('/recipes/r1/publish', {
+      method: 'PATCH',
+      body: undefined,
+    });
   });
 });
