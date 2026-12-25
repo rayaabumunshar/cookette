@@ -23,6 +23,16 @@ describe('GET /api/v1/health', () => {
     expect(res.body).toEqual({ status: 'ok', db: 'up' });
   });
 
+  it('names the deployed commit when the host provides it (the CD job waits for it)', async () => {
+    expect((await request(app).get('/api/v1/health')).headers['x-commit']).toBeUndefined();
+    process.env.RENDER_GIT_COMMIT = 'abc123';
+    try {
+      expect((await request(app).get('/api/v1/health')).headers['x-commit']).toBe('abc123');
+    } finally {
+      delete process.env.RENDER_GIT_COMMIT;
+    }
+  });
+
   it('answers 503 when the database is down', async () => {
     await disconnectDatabase();
     const res = await request(app).get('/api/v1/health');

@@ -137,4 +137,5 @@ Prepare an answer to each. Start from the file named.
 9. Which classes does `container.ts` inject, and why does `CommunityService` get `PublishedRecipeQueries`?
 10. Explain the Adapter pattern in your own words. Every student is asked this.
 
-Deployment questions (how CD waits for tests, why Render auto-deploy is off) belong to COOK-46: add them once it is merged.
+11. How does deployment wait for the tests? ([ci.yml](../.github/workflows/ci.yml): `deploy` needs all four jobs and runs only on a push to `main`.)
+12. Why is Render's auto-deploy off? (Otherwise Render would deploy a push before CI has judged it.)
