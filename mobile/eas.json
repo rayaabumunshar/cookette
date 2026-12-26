@@ -22,7 +22,7 @@
         "buildType": "apk"
       },
       "env": {
-        "EXPO_PUBLIC_API_URL": "https://<set-in-COOK-48>"
+        "EXPO_PUBLIC_API_URL": "https://cookette.onrender.com/api/v1"
       }
     }
   }
