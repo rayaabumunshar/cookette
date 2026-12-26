@@ -1,0 +1,6 @@
+dist
+coverage
+node_modules
+package-lock.json
+# Byte-identical copy shared with mobile/src/api/types.ts (checked by scripts/check-contracts.mjs)
+src/contracts/api-types.ts

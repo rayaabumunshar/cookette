@@ -1,0 +1,131 @@
+# Checks every pull request, and every push to dev and main.
+# The job names (contracts, backend, mobile, docker) are the ones to mark as required in
+# branch protection, so do not rename them without updating the repository settings too.
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main, dev]
+
+# The checks only read the code.
+permissions:
+  contents: read
+
+# A newer push to the same branch or pull request cancels the run that is now out of date.
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  contracts:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - name: Backend and mobile API types are identical
+        run: node scripts/check-contracts.mjs
+
+  backend:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      # The real MongoDB server used by the integration tests, kept outside node_modules so it can be cached.
+      MONGOMS_VERSION: '8.0.10'
+      MONGOMS_DOWNLOAD_DIR: ${{ github.workspace }}/.mongodb-binaries
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: backend/package-lock.json
+      - uses: actions/cache@v6
+        with:
+          path: .mongodb-binaries
+          key: mongodb-${{ runner.os }}-${{ env.MONGOMS_VERSION }}
+      - run: npm ci
+      - name: Lint and formatting
+        run: npm run lint
+      - name: Typecheck
+        run: npm run typecheck
+      - name: Unit tests
+        run: npm run test:unit
+      - name: Integration tests
+        run: npm run test:int
+      - name: Build
+        run: npm run build
+
+  mobile:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: mobile
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: mobile/package-lock.json
+      - run: npm ci
+      - name: Formatting
+        run: npm run format:check
+      - name: Lint
+        run: npm run lint
+      - name: Typecheck
+        run: npm run typecheck
+      - name: Tests
+        run: npm test -- --ci
+      - name: Android bundle builds
+        run: npx expo export --platform android --output-dir dist
+
+  docker:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      # --wait succeeds only once both containers are healthy, so this proves the image really runs.
+      - name: Production image builds, starts and serves
+        run: |
+          cp .env.example .env
+          docker compose up --build --detach --wait --wait-timeout 180 || { docker compose logs backend; exit 1; }
+          curl --fail --silent --show-error --output /dev/null http://localhost:4000/api/docs/
+
+  # Only a push to main that passed every check above reaches Render (auto-deploy is off there).
+  deploy:
+    needs: [contracts, backend, mobile, docker]
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      RENDER_DEPLOY_HOOK_URL: ${{ secrets.RENDER_DEPLOY_HOOK_URL }}
+      PRODUCTION_URL: ${{ vars.PRODUCTION_URL }}
+    steps:
+      - name: Ask Render to deploy this commit
+        run: |
+          if [ -z "$RENDER_DEPLOY_HOOK_URL" ] || [ -z "$PRODUCTION_URL" ]; then
+            echo "::error::Set the secret RENDER_DEPLOY_HOOK_URL and the variable PRODUCTION_URL."
+            exit 1
+          fi
+          curl --fail --silent --show-error --output /dev/null -X POST "$RENDER_DEPLOY_HOOK_URL&ref=$GITHUB_SHA"
+      # Render serves the old release until the new one is healthy, so a plain 200 proves nothing.
+      - name: Wait until this commit is live and healthy
+        run: |
+          for attempt in $(seq 40); do
+            if curl --fail --silent --max-time 10 --dump-header headers --output /dev/null "${PRODUCTION_URL%/}/api/v1/health" \
+              && grep --quiet --ignore-case "^x-commit: $GITHUB_SHA" headers; then
+              echo "Live: $GITHUB_SHA"
+              exit 0
+            fi
+            sleep 15
+          done
+          echo "::error::This commit did not become healthy in time. Check the deploy logs in Render."
+          exit 1
